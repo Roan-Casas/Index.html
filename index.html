@@ -1,4 +1,4 @@
-<!doctype html>
+ <!doctype html>
 <html lang="ca">
 <head>
 <meta charset="utf-8">
@@ -441,7 +441,7 @@
     </div>
 
     <!-- 3. Tauler -->
-    <div class="stage open" id="boardStage">
+    <div class="stage" id="boardStage">
       <div class="stage-inner">
         <main class="board-card" aria-label="Tauler interactiu">
           <div class="sheet-banner">
@@ -642,7 +642,7 @@
   const cardCursor = {};
   for (let n = 0; n <= TOTAL; n++) cardCursor[n] = 0;
 
-  let storyOpen = false, boardOpen = true, active = 0, selectedTile = 0, isRolling = false;
+  let storyOpen = false, boardOpen = false, active = 0, selectedTile = 0, isRolling = false;
   let currentRoll = null;
   let picks = [null, null, null, null];
   let revealed = false;
