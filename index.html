@@ -8,14 +8,13 @@
   :root{
     --bg-0:#051020;
     --bg-1:#0a243d;
-    --panel:rgba(7,22,38,.88);
-    --card:rgba(5,16,32,.74);
+    --panel:rgba(7,22,38,.90);
+    --card:rgba(5,16,32,.78);
     --ink:#e6f4ff;
     --muted:#bae6fd;
     --line:rgba(165,243,252,.22);
     --aurora-a:#67e8f9;
     --aurora-b:#34d399;
-    --aurora-c:#a78bfa;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{
@@ -28,25 +27,17 @@
       radial-gradient(ellipse 95% 38% at 85% 6%,rgba(52,211,153,.20),transparent 55%),
       linear-gradient(180deg,var(--bg-0) 0%,var(--bg-1) 55%,#06111d 100%);
   }
-  .wrap{max-width:960px;margin:0 auto;display:grid;gap:18px}
+  .wrap{max-width:960px;margin:0 auto;display:grid;gap:16px}
 
-  /* Caràtula desplegable */
-  details.cover{
+  /* Pas 1: Caràtula */
+  .cover{
     background:var(--panel);
     border:1px solid var(--line);
     border-radius:24px;
-    overflow:hidden;
-    box-shadow:0 22px 55px rgba(0,0,0,.45);
-  }
-  summary.hero{
-    list-style:none;
-    cursor:pointer;
     padding:28px 22px 24px;
     text-align:center;
-    display:block;
-    -webkit-tap-highlight-color:transparent;
+    box-shadow:0 22px 55px rgba(0,0,0,.45);
   }
-  summary.hero::-webkit-details-marker{display:none}
   .tag{
     display:inline-block;
     font-size:11px;
@@ -57,15 +48,44 @@
   }
   h1{font-size:clamp(28px,6.5vw,44px);line-height:1.06;font-weight:900;margin-bottom:10px}
   .sub{color:var(--muted);font-size:15px;line-height:1.5;max-width:560px;margin:0 auto 18px}
-  .cta{
-    display:inline-flex;align-items:center;gap:8px;
-    padding:11px 19px;border-radius:999px;font-weight:800;font-size:14px;
-    color:#051020;background:linear-gradient(90deg,var(--aurora-a),var(--aurora-b));
+  .step-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+
+  .btn{
+    border:0;border-radius:999px;padding:11px 19px;font-weight:800;font-size:14px;
+    cursor:pointer;color:#051020;
+    background:linear-gradient(90deg,var(--aurora-a),var(--aurora-b));
   }
-  details.cover[open] .cta-text::before{content:"Amaga la rondalla · "}
-  details.cover:not([open]) .cta-text::before{content:"Obre la rondalla · "}
-  .panel{padding:4px 20px 24px;border-top:1px solid rgba(165,243,252,.14)}
-  .grid-info{display:grid;gap:12px;margin-top:14px}
+  .btn.ghost{
+    background:transparent;color:var(--muted);
+    border:1px solid var(--line);font-weight:700;
+  }
+  .btn.square{border-radius:14px;padding:10px 15px}
+
+  /* Revelació progressiva */
+  .stage{
+    display:grid;
+    grid-template-rows:0fr;
+    opacity:0;
+    transform:translateY(10px);
+    transition:grid-template-rows .42s ease, opacity .35s ease, transform .35s ease;
+    pointer-events:none;
+    visibility:hidden;
+  }
+  .stage.open{
+    grid-template-rows:1fr;
+    opacity:1;
+    transform:translateY(0);
+    pointer-events:auto;
+    visibility:visible;
+  }
+  .stage-inner{overflow:hidden;min-height:0}
+
+  /* Pas 2: Rondalla */
+  .story-card,.board-card{
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:24px;padding:18px;box-shadow:0 22px 55px rgba(0,0,0,.42);
+  }
+  .grid-info{display:grid;gap:12px;margin-top:12px}
   @media(min-width:720px){.grid-info{grid-template-columns:1.2fr 1fr}}
   section.box{
     background:var(--card);border:1px solid rgba(165,243,252,.14);
@@ -79,12 +99,12 @@
   th{color:#a5f3fc;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
   ul{padding-left:18px;line-height:1.6;font-size:14px}
   li{margin-bottom:5px}
-
-  /* Tauler i controls */
-  .board-card{
-    background:var(--panel);border:1px solid var(--line);
-    border-radius:24px;padding:18px;box-shadow:0 22px 55px rgba(0,0,0,.42);
+  .story-footer{
+    margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;
+    align-items:center;justify-content:space-between;
   }
+
+  /* Pas 3: Tauler */
   .controls{
     display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
     margin-bottom:14px;
@@ -98,18 +118,10 @@
   .team-btn.active{outline:2px solid var(--aurora-a);background:rgba(103,232,249,.14)}
   .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
   .dice-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-  .btn{
-    border:0;border-radius:14px;padding:10px 15px;font-weight:800;font-size:14px;
-    cursor:pointer;color:#051020;background:linear-gradient(90deg,var(--aurora-a),var(--aurora-b));
-  }
-  .btn.ghost{
-    background:transparent;color:var(--muted);border:1px solid var(--line);font-weight:600;
-  }
   .dice-readout{
     min-width:140px;padding:9px 13px;border-radius:14px;
     background:var(--card);border:1px solid var(--line);font-size:14px;text-align:center;
   }
-
   .board{
     display:grid;
     grid-template-columns:repeat(6,minmax(0,1fr));
@@ -128,10 +140,7 @@
   .num{font-size:12px;font-weight:800;color:var(--aurora-a)}
   .label{font-size:10px;line-height:1.2;color:var(--muted)}
   .tokens{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
-  .token{
-    font-size:10px;font-weight:900;padding:1px 5px;border-radius:999px;color:#051020;
-  }
-
+  .token{font-size:10px;font-weight:900;padding:1px 5px;border-radius:999px;color:#051020}
   .card-modal{
     margin-top:14px;padding:14px 16px;border-radius:18px;
     background:rgba(10,36,61,.92);border:1px solid var(--aurora-a);
@@ -142,61 +151,78 @@
 </head>
 <body>
   <div class="wrap">
-    <details class="cover">
-      <summary class="hero">
-        <span class="tag">69° 39′ N · Nadal a Tromsø</span>
-        <h1>Les Aurores de Tromsø</h1>
-        <p class="sub">36 caselles, 5 targetes per casella i el cel polar com a premi. Toca la caràtula per desplegar la rondalla.</p>
-        <span class="cta"><span class="cta-text"></span>▾</span>
-      </summary>
-      <div class="panel">
-        <section class="box">
-          <h2>La crònica del nord</h2>
-          <p>A finals de desembre, quan el sol s’amaga sota l’horitzó i la nit polar tenyeix la neu de blau elèctric, el cel de Tromsø es desperta amb cortines de llum verda i violeta.</p>
-          <p>Cada casella amaga cinc targetes numerades; el «Guàrdia de l’Aurora» marca el ritme amb el cronòmetre i el mòbil entra en joc com a eina de cursa oberta.</p>
+    <!-- 1. Caràtula -->
+    <header class="cover">
+      <span class="tag">69° 39′ N · Nadal a Tromsø</span>
+      <h1>Les Aurores de Tromsø</h1>
+      <p class="sub">36 caselles, 5 targetes per casella i el cel polar com a premi. Desplega primer la rondalla i, tot seguit, el tauler.</p>
+      <div class="step-actions">
+        <button class="btn" id="toggleStoryBtn" type="button">1. Desplega la rondalla</button>
+        <button class="btn ghost" id="toggleBoardBtn" type="button">2. Desplega el tauler</button>
+      </div>
+    </header>
+
+    <!-- 2. Rondalla -->
+    <div class="stage" id="storyStage">
+      <div class="stage-inner">
+        <section class="story-card" aria-label="Rondalla i equips">
+          <section class="box">
+            <h2>La crònica del nord</h2>
+            <p>A finals de desembre, quan el sol s’amaga sota l’horitzó i la nit polar tenyeix la neu de blau elèctric, el cel de Tromsø es desperta amb cortines de llum verda i violeta.</p>
+            <p>Cada casella amaga cinc targetes numerades; el «Guàrdia de l’Aurora» marca el ritme amb el cronòmetre i el mòbil entra en joc com a eina de cursa oberta.</p>
+          </section>
+          <div class="grid-info">
+            <section class="box">
+              <h2>Els equips (parelles)</h2>
+              <table>
+                <thead><tr><th>Equip</th><th>Integrants</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>A</strong></td><td>Àngela i Margarita</td></tr>
+                  <tr><td><strong>B</strong></td><td>Júlita i Jordi</td></tr>
+                  <tr><td><strong>C</strong></td><td>Anna i Marta</td></tr>
+                  <tr><td><strong>D</strong></td><td>Josep i Albert</td></tr>
+                </tbody>
+              </table>
+            </section>
+            <section class="box">
+              <h2>Normes ràpides</h2>
+              <ul>
+                <li><strong>Velocitat compartida:</strong> tots els equips poden buscar al mòbil alhora.</li>
+                <li><strong>Penalització:</strong> error o retard → retrocedeix 1 casella.</li>
+                <li><strong>Bloc de targetes:</strong> 5 targetes per casella; en acabar, rota al final.</li>
+              </ul>
+            </section>
+          </div>
+          <div class="story-footer">
+            <span class="label" style="font-size:13px">Tot a punt per començar la partida.</span>
+            <button class="btn" id="openBoardFromStoryBtn" type="button">Continua cap al tauler →</button>
+          </div>
         </section>
-        <div class="grid-info">
-          <section class="box">
-            <h2>Els equips (parelles)</h2>
-            <table>
-              <thead><tr><th>Equip</th><th>Integrants</th></tr></thead>
-              <tbody>
-                <tr><td><strong>A</strong></td><td>Àngela i Margarita</td></tr>
-                <tr><td><strong>B</strong></td><td>Júlita i Jordi</td></tr>
-                <tr><td><strong>C</strong></td><td>Anna i Marta</td></tr>
-                <tr><td><strong>D</strong></td><td>Josep i Albert</td></tr>
-              </tbody>
-            </table>
-          </section>
-          <section class="box">
-            <h2>Normes ràpides</h2>
-            <ul>
-              <li><strong>Velocitat compartida:</strong> tots els equips poden buscar al mòbil alhora.</li>
-              <li><strong>Penalització:</strong> error o retard → retrocedeix 1 casella.</li>
-              <li><strong>Bloc de targetes:</strong> 5 targetes per casella; en acabar, rota al final.</li>
-            </ul>
-          </section>
-        </div>
       </div>
-    </details>
+    </div>
 
-    <main class="board-card">
-      <div class="controls">
-        <div class="teams" id="teamsBar"></div>
-        <div class="dice-bar">
-          <button class="btn" id="rollBtn" type="button">Llança el dau</button>
-          <div class="dice-readout" id="diceOut">Dau: —</div>
-          <button class="btn ghost" id="resetBtn" type="button">Reinicia</button>
-        </div>
+    <!-- 3. Tauler -->
+    <div class="stage" id="boardStage">
+      <div class="stage-inner">
+        <main class="board-card" aria-label="Tauler interactiu">
+          <div class="controls">
+            <div class="teams" id="teamsBar"></div>
+            <div class="dice-bar">
+              <button class="btn square" id="rollBtn" type="button">Llança el dau</button>
+              <div class="dice-readout" id="diceOut">Dau: —</div>
+              <button class="btn square ghost" id="resetBtn" type="button">Reinicia</button>
+            </div>
+          </div>
+
+          <div class="board" id="board" aria-label="Tauler de 36 caselles"></div>
+
+          <div class="card-modal" id="cardInfo">
+            <div><strong>Casella 1 · Sortida:</strong> Toca qualsevol casella per consultar el bloc de 5 targetes o moure l’equip actiu.</div>
+            <button class="btn square ghost" id="moveHereBtn" type="button">Mou equip aquí</button>
+          </div>
+        </main>
       </div>
-
-      <div class="board" id="board" aria-label="Tauler de 36 caselles"></div>
-
-      <div class="card-modal" id="cardInfo">
-        <div><strong>Casella 1 · Sortida:</strong> Toca qualsevol casella per consultar el bloc de 5 targetes o moure l’equip actiu.</div>
-        <button class="btn ghost" id="moveHereBtn" type="button">Mou equip aquí</button>
-      </div>
-    </main>
+    </div>
   </div>
 
 <script>
@@ -218,13 +244,51 @@
     36: "Cel de l'Aurora · Meta"
   };
 
+  let storyOpen = false;
+  let boardOpen = false;
   let active = 0;
   let selectedTile = 1;
 
+  const storyStage = document.getElementById("storyStage");
+  const boardStage = document.getElementById("boardStage");
+  const toggleStoryBtn = document.getElementById("toggleStoryBtn");
+  const toggleBoardBtn = document.getElementById("toggleBoardBtn");
   const boardEl = document.getElementById("board");
   const teamsBar = document.getElementById("teamsBar");
   const diceOut = document.getElementById("diceOut");
   const cardInfo = document.getElementById("cardInfo");
+
+  function syncStages() {
+    storyStage.classList.toggle("open", storyOpen);
+    boardStage.classList.toggle("open", boardOpen);
+    toggleStoryBtn.textContent = storyOpen ? "Amaga la rondalla" : "1. Desplega la rondalla";
+    toggleBoardBtn.textContent = boardOpen ? "Amaga el tauler" : "2. Desplega el tauler";
+  }
+
+  toggleStoryBtn.onclick = () => {
+    storyOpen = !storyOpen;
+    if (!storyOpen) boardOpen = false;
+    syncStages();
+  };
+
+  toggleBoardBtn.onclick = () => {
+    if (!boardOpen) {
+      storyOpen = true;
+      boardOpen = true;
+      syncStages();
+      boardStage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    } else {
+      boardOpen = false;
+      syncStages();
+    }
+  };
+
+  document.getElementById("openBoardFromStoryBtn").onclick = () => {
+    storyOpen = true;
+    boardOpen = true;
+    syncStages();
+    boardStage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
 
   function renderTeams() {
     teamsBar.innerHTML = "";
@@ -293,6 +357,7 @@
     renderBoard();
   };
 
+  syncStages();
   renderTeams();
   renderBoard();
 })();
