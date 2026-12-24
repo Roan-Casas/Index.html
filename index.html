@@ -177,6 +177,35 @@
     font-size:13.5px;font-weight:700;text-align:center;
   }
 
+  /* Casella Embarcament (sense número, fora de la numeració 1..36) */
+  .embark-bar{
+    margin-bottom:10px;
+    padding:10px 14px;
+    border-radius:12px;
+    background:#e0f2fe;
+    border:2px dashed #0284c7;
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .embark-btn{
+    border:1.5px solid #0284c7;
+    background:#ffffff;
+    color:#0f172a;
+    border-radius:10px;
+    padding:7px 14px;
+    font-size:13px;
+    font-weight:800;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .embark-btn.selected{outline:3px solid #0284c7;background:#f0f9ff}
+  .embark-note{font-size:12.5px;font-weight:700;color:#0369a1}
+
   .board-scroll{
     overflow-x:auto;
     padding-bottom:6px;
@@ -340,7 +369,7 @@
     <header class="cover">
       <span class="tag">69° 39′ N · Nadal 2026</span>
       <h1>Viatge a l'Àrtic</h1>
-      <p class="sub">Tauler en espiral de 36 caselles basat en la làmina de Tromsø, amb 5 targetes per casella i cronòmetre.</p>
+      <p class="sub">Embarcament sense número, 36 caselles numerades (1–36) en espiral, 5 targetes per casella i cronòmetre.</p>
       <div class="step-actions">
         <button class="btn" id="toggleStoryBtn" type="button">1. Desplega la rondalla</button>
         <button class="btn ghost" id="toggleBoardBtn" type="button">2. Desplega el tauler</button>
@@ -409,19 +438,30 @@
             </div>
           </div>
 
+          <div class="embark-bar" aria-label="Embarcament">
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+              <button class="embark-btn selected" id="embarkBtn" type="button">
+                <span>✈️</span>
+                <span>Embarcament</span>
+              </button>
+              <span class="embark-note">Sense número · Sortida cap a #1 → #36</span>
+            </div>
+            <div class="tokens" id="embarkTokens"></div>
+          </div>
+
           <div class="board-scroll">
             <div class="board" id="board" aria-label="Tauler en espiral de 36 caselles"></div>
           </div>
 
           <div class="card-modal" id="cardInfo">
             <div class="card-head">
-              <strong id="cardTitle">#1 · Embarcament</strong>
+              <strong id="cardTitle">Embarcament</strong>
               <div class="card-meta">
                 <span class="card-badge" id="cardCounter">Targeta 1 / 5</span>
                 <span class="timer-pill" id="timerBadge">Temps: 20 s</span>
               </div>
             </div>
-            <p class="card-prompt" id="cardPrompt">Toca qualsevol casella o llança el dau per treure la pregunta o prova corresponent.</p>
+            <p class="card-prompt" id="cardPrompt">Toca qualsevol casella (#1–#36) o llança el dau per entrar al recorregut.</p>
 
             <div class="timer-bar">
               <label for="secondsInput">Segons per contestar:</label>
@@ -450,7 +490,6 @@
 
             <div class="card-actions">
               <button class="btn square" id="nextCardBtn" type="button">Següent targeta (rota)</button>
-              <button class="btn square ghost" id="effectBtn" type="button" style="display:none"></button>
               <button class="btn square ghost" id="moveHereBtn" type="button">Mou equip aquí</button>
             </div>
           </div>
@@ -464,49 +503,49 @@
   const SIZE = 6;
   const TOTAL = SIZE * SIZE;
   const TEAMS = [
-    { id: "A", name: "Equip A", color: "#67e8f9", pos: 1 },
-    { id: "B", name: "Equip B", color: "#34d399", pos: 1 },
-    { id: "C", name: "Equip C", color: "#fbbf24", pos: 1 },
-    { id: "D", name: "Equip D", color: "#f472b6", pos: 1 }
+    { id: "A", name: "Equip A", color: "#67e8f9", pos: 0 },
+    { id: "B", name: "Equip B", color: "#34d399", pos: 0 },
+    { id: "C", name: "Equip C", color: "#fbbf24", pos: 0 },
+    { id: "D", name: "Equip D", color: "#f472b6", pos: 0 }
   ];
 
   const TILES = {
-    1:  { title: "Embarcament", cat: "SORTIDA", sub: "Sortida cap a l'Àrtic", icon: "✈️", delta: 0 },
-    2:  { title: "Latitud 69°N", cat: "AULA", sub: "Pregunta sobre Tromsø", icon: "🧭", delta: 0 },
-    3:  { title: "Dibuix ràpid", cat: "PICTIONARY", sub: "Dibuixa un ren en 45 s", icon: "✏️", delta: 0 },
-    4:  { title: "Gel relliscós", cat: "MIMICA", sub: "Camina sense relliscar", icon: "🧊", delta: 0 },
-    5:  { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌", delta: 0 },
-    6:  { title: "Sol de mitjanit", cat: "AULA", sub: "Quan dura la nit polar?", icon: "🌅", delta: 0 },
-    7:  { title: "Creuer pel fiord", cat: "FIORD", sub: "Si tomes, salta al fiord", icon: "⛵", delta: 0 },
-    8:  { title: "Catedral Àrtica", cat: "PICTIONARY", sub: "Fes-ne el perfil", icon: "⛪", delta: 0 },
-    9:  { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌", delta: 0 },
-    10: { title: "Pesca blanca", cat: "MIMICA", sub: "Estira el fil del forat", icon: "🎣", delta: 0 },
-    11: { title: "Bacallà (Skrei)", cat: "GASTRO", sub: "Tradició gastronòmica", icon: "🐟", delta: 0 },
-    12: { title: "Sauna i bany", cat: "SAUNA", sub: "Descansa 1 torn o paga", icon: "🧖", delta: 0 },
-    13: { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌", delta: 0 },
-    14: { title: "Telefèric Fjellheisen", cat: "PICTIONARY", sub: "Dibuixa les cabines", icon: "🚡", delta: 0 },
-    15: { title: "Raquetes de neu", cat: "MIMICA", sub: "Avança per la neu fonda", icon: "🥾", delta: 0 },
-    16: { title: "Història polar", cat: "HISTÒRIA", sub: "Expedicions del segle XX", icon: "📜", delta: 0 },
-    17: { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌", delta: 0 },
-    18: { title: "Rorbu d'hivern", cat: "CABANA", sub: "Refugi: espera 1 torn", icon: "🏠", delta: 0 },
-    19: { title: "Trineu de gossos", cat: "PICTIONARY", sub: "Dibuixa l'equip", icon: "🛷", delta: 0 },
-    20: { title: "Clima del Golf", cat: "AULA", sub: "Per què no es gela el port?", icon: "🌊", delta: 0 },
-    21: { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌", delta: 0 },
-    22: { title: "Abric tèrmic", cat: "MIMICA", sub: "Posa't tres capes", icon: "🧥", delta: 0 },
-    23: { title: "Kvaløya", cat: "FIORD", sub: "Ruta costanera", icon: "🏔️", delta: 0 },
-    24: { title: "Cultura sami", cat: "AULA", sub: "Pregunta de tradició", icon: "🪶", delta: 0 },
-    25: { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌", delta: 0 },
-    26: { title: "Balena geperuda", cat: "PICTIONARY", sub: "Dibuixa la cua", icon: "🐋", delta: 0 },
-    27: { title: "Foto nocturna", cat: "MIMICA", sub: "Ajusta el trípode", icon: "📷", delta: 0 },
-    28: { title: "Transport àrtic", cat: "TRANSP", sub: "Ferri i túnel submarí", icon: "🚐", delta: 0 },
-    29: { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌", delta: 0 },
-    30: { title: "Bany gelat", cat: "SAUNA", sub: "Valent: 1 torn sense jugar", icon: "❄️", delta: 0 },
-    31: { title: "Cristalls de gel", cat: "PICTIONARY", sub: "Simetria hexagonal", icon: "🔷", delta: 0 },
-    32: { title: "Brúixola magnètica", cat: "MIMICA", sub: "Busca el nord", icon: "🧲", delta: 0 },
-    33: { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌", delta: 0 },
-    34: { title: "Astronomia", cat: "AULA", sub: "Vent solar i magnetosfera", icon: "🔭", delta: 0 },
-    35: { title: "Últim refugi", cat: "CABANA", sub: "A un pas de l'arribada", icon: "🏡", delta: 0 },
-    36: { title: "Tromsø completat", cat: "ARRIBADA", sub: "Meta del viatge àrtic!", icon: "🏁", delta: 0 }
+    1:  { title: "Latitud 69°N", cat: "AULA", sub: "Pregunta sobre Tromsø", icon: "🧭" },
+    2:  { title: "Dibuix ràpid", cat: "PICTIONARY", sub: "Dibuixa un ren en 45 s", icon: "✏️" },
+    3:  { title: "Gel relliscós", cat: "MIMICA", sub: "Camina sense relliscar", icon: "🧊" },
+    4:  { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌" },
+    5:  { title: "Sol de mitjanit", cat: "AULA", sub: "Quan dura la nit polar?", icon: "🌅" },
+    6:  { title: "Creuer pel fiord", cat: "FIORD", sub: "Si tomes, salta al fiord", icon: "⛵" },
+    7:  { title: "Catedral Àrtica", cat: "PICTIONARY", sub: "Fes-ne el perfil", icon: "⛪" },
+    8:  { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌" },
+    9:  { title: "Pesca blanca", cat: "MIMICA", sub: "Estira el fil del forat", icon: "🎣" },
+    10: { title: "Bacallà (Skrei)", cat: "GASTRO", sub: "Tradició gastronòmica", icon: "🐟" },
+    11: { title: "Sauna i bany", cat: "SAUNA", sub: "Descansa 1 torn o paga", icon: "🧖" },
+    12: { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌" },
+    13: { title: "Telefèric Fjellheisen", cat: "PICTIONARY", sub: "Dibuixa les cabines", icon: "🚡" },
+    14: { title: "Raquetes de neu", cat: "MIMICA", sub: "Avança per la neu fonda", icon: "🥾" },
+    15: { title: "Història polar", cat: "HISTÒRIA", sub: "Expedicions del segle XX", icon: "📜" },
+    16: { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌" },
+    17: { title: "Rorbu d'hivern", cat: "CABANA", sub: "Refugi: espera 1 torn", icon: "🏠" },
+    18: { title: "Trineu de gossos", cat: "PICTIONARY", sub: "Dibuixa l'equip", icon: "🛷" },
+    19: { title: "Clima del Golf", cat: "AULA", sub: "Per què no es gela el port?", icon: "🌊" },
+    20: { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌" },
+    21: { title: "Abric tèrmic", cat: "MIMICA", sub: "Posa't tres capes", icon: "🧥" },
+    22: { title: "Kvaløya", cat: "FIORD", sub: "Ruta costanera", icon: "🏔️" },
+    23: { title: "Cultura sami", cat: "AULA", sub: "Pregunta de tradició", icon: "🪶" },
+    24: { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌" },
+    25: { title: "Balena geperuda", cat: "PICTIONARY", sub: "Dibuixa la cua", icon: "🐋" },
+    26: { title: "Foto nocturna", cat: "MIMICA", sub: "Ajusta el trípode", icon: "📷" },
+    27: { title: "Transport àrtic", cat: "TRANSP", sub: "Ferri i túnel submarí", icon: "🚐" },
+    28: { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌" },
+    29: { title: "Bany gelat", cat: "SAUNA", sub: "Valent: 1 torn sense jugar", icon: "❄️" },
+    30: { title: "Cristalls de gel", cat: "PICTIONARY", sub: "Simetria hexagonal", icon: "🔷" },
+    31: { title: "Brúixola magnètica", cat: "MIMICA", sub: "Busca el nord", icon: "🧲" },
+    32: { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌" },
+    33: { title: "Astronomia", cat: "AULA", sub: "Vent solar i magnetosfera", icon: "🔭" },
+    34: { title: "Últim refugi", cat: "CABANA", sub: "A un pas de l'arribada", icon: "🏡" },
+    35: { title: "Nit polar plena", cat: "AULA", sub: "Repàs final de l'Àrtic", icon: "🌠" },
+    36: { title: "Tromsø completat", cat: "ARRIBADA", sub: "Meta del viatge àrtic!", icon: "🏁" }
   };
 
   function buildSpiralGrid(size) {
@@ -576,15 +615,17 @@
   const PIP_MAP = { 1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8] };
 
   const cardCursor = {};
-  for (let n = 1; n <= TOTAL; n++) cardCursor[n] = 0;
+  for (let n = 0; n <= TOTAL; n++) cardCursor[n] = 0;
 
-  let storyOpen = false, boardOpen = false, active = 0, selectedTile = 1, pendingRoll = null, isRolling = false;
+  let storyOpen = false, boardOpen = false, active = 0, selectedTile = 0, pendingRoll = null, isRolling = false;
   let timerInterval = null, remainingSeconds = 20, answerUnlocked = false;
 
   const storyStage = document.getElementById("storyStage");
   const boardStage = document.getElementById("boardStage");
   const toggleStoryBtn = document.getElementById("toggleStoryBtn");
   const toggleBoardBtn = document.getElementById("toggleBoardBtn");
+  const embarkBtn = document.getElementById("embarkBtn");
+  const embarkTokens = document.getElementById("embarkTokens");
   const boardEl = document.getElementById("board");
   const teamsBar = document.getElementById("teamsBar");
   const dieFace = document.getElementById("dieFace");
@@ -601,11 +642,14 @@
   const answerBox = document.getElementById("answerBox");
   const answerSummary = document.getElementById("answerSummary");
   const answerBody = document.getElementById("answerBody");
-  const effectBtn = document.getElementById("effectBtn");
   const turnResolver = document.getElementById("turnResolver");
   const turnStatus = document.getElementById("turnStatus");
   const stealTeamSelect = document.getElementById("stealTeamSelect");
   const stealBtn = document.getElementById("stealBtn");
+
+  function posLabel(pos) {
+    return pos === 0 ? "Embarcament" : `#${pos}`;
+  }
 
   function setDieValue(val) {
     const activePips = PIP_MAP[val] || [];
@@ -662,6 +706,12 @@
   };
 
   function getCardsForTile(n) {
+    if (n === 0) {
+      return [
+        { q: "Embarcament: llenceu el dau per entrar a la casella #1 del recorregut.", a: "Casella sense número; la numeració comença a #1 i acaba a #36." },
+        ...BANK[0].slice(1)
+      ];
+    }
     const base = BANK[(n - 1) % BANK.length];
     const info = TILES[n];
     return [{ q: `#${n} ${info.title} (${info.sub}): ${base[0].q}`, a: base[0].a }, ...base.slice(1)];
@@ -671,12 +721,11 @@
     const cards = getCardsForTile(tileNum);
     const idx = cardCursor[tileNum] % cards.length;
     const item = cards[idx];
-    const info = TILES[tileNum];
-    cardTitle.textContent = `${prefix ? prefix + " · " : ""}#${tileNum} · ${info.title}`;
+    const info = tileNum === 0 ? { title: "Embarcament" } : TILES[tileNum];
+    cardTitle.textContent = `${prefix ? prefix + " · " : ""}${tileNum === 0 ? "Embarcament" : `#${tileNum} · ${info.title}`}`;
     cardCounter.textContent = `Targeta ${idx + 1} / ${cards.length}`;
     cardPrompt.textContent = item.q;
     answerBody.textContent = item.a;
-    effectBtn.style.display = "none";
     startCountdown(autoTimer);
   }
 
@@ -686,15 +735,15 @@
     const stealNote = pendingRoll.stolenBy !== null ? ` · Robatori a ${TEAMS[pendingRoll.stolenBy].name} (+${pendingRoll.roll})` : "";
     turnResolver.hidden = false;
     turnStatus.textContent =
-      `${team.name} (#${pendingRoll.startPos}) ha tret +${pendingRoll.roll}: ` +
-      `si encerta → #${pendingRoll.targetPos}; si falla → +${pendingRoll.missDelta} (#${pendingRoll.missPos})${stealNote}.`;
+      `${team.name} (${posLabel(pendingRoll.startPos)}) ha tret +${pendingRoll.roll}: ` +
+      `si encerta → #${pendingRoll.targetPos}; si falla → +${pendingRoll.missDelta} (${posLabel(pendingRoll.missPos)})${stealNote}.`;
 
     stealTeamSelect.innerHTML = "";
     TEAMS.forEach((t, i) => {
       if (i === pendingRoll.teamIndex) return;
       const opt = document.createElement("option");
       opt.value = String(i);
-      opt.textContent = `${t.name} (#${t.pos} → #${Math.min(TOTAL, t.pos + pendingRoll.roll)})`;
+      opt.textContent = `${t.name} (${posLabel(t.pos)} → #${Math.min(TOTAL, t.pos + pendingRoll.roll)})`;
       stealTeamSelect.appendChild(opt);
     });
     stealBtn.disabled = pendingRoll.stolenBy !== null;
@@ -722,7 +771,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "team-btn" + (i === active ? " active" : "");
-      btn.innerHTML = `<span class="dot" style="background:${t.color}"></span>${t.name} (#${t.pos})`;
+      btn.innerHTML = `<span class="dot" style="background:${t.color}"></span>${t.name} (${posLabel(t.pos)})`;
       btn.onclick = () => {
         if (isRolling) return;
         active = i; selectedTile = t.pos;
@@ -731,6 +780,18 @@
       teamsBar.appendChild(btn);
     });
   }
+
+  function renderEmbark() {
+    embarkBtn.classList.toggle("selected", selectedTile === 0);
+    const here = TEAMS.filter(t => t.pos === 0);
+    embarkTokens.innerHTML = here.map(t => `<span class="token" style="background:${t.color}">${t.id}</span>`).join("");
+  }
+
+  embarkBtn.onclick = () => {
+    if (isRolling) return;
+    selectedTile = 0;
+    renderEmbark(); renderBoard(); renderCard(0);
+  };
 
   function chevronMarkup(dir) {
     if (dir === "→") return `<div class="chevrons">&gt;&gt;&gt;</div>`;
@@ -741,6 +802,7 @@
   }
 
   function renderBoard() {
+    renderEmbark();
     boardEl.innerHTML = "";
     for (let r = 0; r < SIZE; r++) {
       for (let c = 0; c < SIZE; c++) {
@@ -826,7 +888,7 @@
     if (!pendingRoll) return;
     const team = TEAMS[pendingRoll.teamIndex];
     team.pos = pendingRoll.missPos; selectedTile = team.pos;
-    diceOut.textContent = `${team.name}: falla (+${pendingRoll.missDelta}) → #${team.pos}`;
+    diceOut.textContent = `${team.name}: falla (+${pendingRoll.missDelta}) → ${posLabel(team.pos)}`;
     pendingRoll = null; syncResolver(); renderTeams(); renderBoard(); renderCard(team.pos, `${team.name} · falla`);
   };
 
@@ -843,14 +905,14 @@
 
   document.getElementById("resetBtn").onclick = () => {
     if (isRolling) return;
-    TEAMS.forEach(t => { t.pos = 1; });
-    for (let n = 1; n <= TOTAL; n++) cardCursor[n] = 0;
-    active = 0; selectedTile = 1; pendingRoll = null;
+    TEAMS.forEach(t => { t.pos = 0; });
+    for (let n = 0; n <= TOTAL; n++) cardCursor[n] = 0;
+    active = 0; selectedTile = 0; pendingRoll = null;
     setDieValue(1); diceOut.textContent = "Dau: —";
-    syncResolver(); renderTeams(); renderBoard(); renderCard(1, "", false);
+    syncResolver(); renderTeams(); renderBoard(); renderCard(0, "", false);
   };
 
-  setDieValue(1); syncStages(); syncResolver(); renderTeams(); renderBoard(); renderCard(1, "", false);
+  setDieValue(1); syncStages(); syncResolver(); renderTeams(); renderBoard(); renderCard(0, "", false);
 })();
 </script>
 </body>
