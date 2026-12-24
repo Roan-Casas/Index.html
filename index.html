@@ -6,13 +6,13 @@
 <title>Les Aurores de Tromsø — Tauler</title>
 <style>
   :root{
-    --bg-0:#051020;
-    --bg-1:#0a243d;
-    --panel:rgba(7,22,38,.90);
-    --card:rgba(5,16,32,.78);
-    --ink:#e6f4ff;
-    --muted:#bae6fd;
-    --line:rgba(165,243,252,.22);
+    --bg-0:#07192f;
+    --bg-1:#0f3457;
+    --panel:rgba(12,35,58,.94);
+    --card:rgba(10,29,48,.86);
+    --ink:#f8fafc;
+    --muted:#dbeafe;
+    --line:rgba(186,230,253,.36);
     --aurora-a:#67e8f9;
     --aurora-b:#34d399;
   }
@@ -23,9 +23,9 @@
     color:var(--ink);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
     background:
-      radial-gradient(ellipse 120% 42% at 18% 0%,rgba(34,211,238,.28),transparent 60%),
-      radial-gradient(ellipse 95% 38% at 85% 6%,rgba(52,211,153,.20),transparent 55%),
-      linear-gradient(180deg,var(--bg-0) 0%,var(--bg-1) 55%,#06111d 100%);
+      radial-gradient(ellipse 120% 44% at 18% 0%,rgba(56,189,248,.34),transparent 62%),
+      radial-gradient(ellipse 95% 40% at 85% 6%,rgba(52,211,153,.26),transparent 58%),
+      linear-gradient(180deg,var(--bg-0) 0%,var(--bg-1) 55%,#091f36 100%);
   }
   .wrap{max-width:960px;margin:0 auto;display:grid;gap:16px}
 
@@ -36,7 +36,7 @@
     border-radius:24px;
     padding:28px 22px 24px;
     text-align:center;
-    box-shadow:0 22px 55px rgba(0,0,0,.45);
+    box-shadow:0 22px 55px rgba(0,0,0,.38);
   }
   .tag{
     display:inline-block;
@@ -57,7 +57,7 @@
   }
   .btn:disabled{opacity:.55;cursor:not-allowed}
   .btn.ghost{
-    background:transparent;color:var(--muted);
+    background:rgba(255,255,255,.06);color:#f0f9ff;
     border:1px solid var(--line);font-weight:700;
   }
   .btn.square{border-radius:14px;padding:10px 15px}
@@ -82,21 +82,21 @@
   .stage-inner{overflow:hidden;min-height:0}
 
   /* Pas 2: Rondalla */
-  .story-card,.board-card{
+  .story-card{
     background:var(--panel);border:1px solid var(--line);
-    border-radius:24px;padding:18px;box-shadow:0 22px 55px rgba(0,0,0,.42);
+    border-radius:24px;padding:18px;box-shadow:0 22px 55px rgba(0,0,0,.36);
   }
   .grid-info{display:grid;gap:12px;margin-top:12px}
   @media(min-width:720px){.grid-info{grid-template-columns:1.2fr 1fr}}
   section.box{
-    background:var(--card);border:1px solid rgba(165,243,252,.14);
+    background:var(--card);border:1px solid rgba(186,230,253,.24);
     border-radius:18px;padding:16px 18px;
   }
   h2{font-size:16px;color:var(--aurora-a);margin-bottom:8px}
-  p{line-height:1.55;margin-bottom:8px;color:#e2f1ff;font-size:14px}
+  p{line-height:1.55;margin-bottom:8px;color:#f1f5f9;font-size:14px}
   p:last-child{margin-bottom:0}
   table{width:100%;border-collapse:collapse;font-size:14px}
-  th,td{text-align:left;padding:7px 5px;border-bottom:1px solid rgba(165,243,252,.12)}
+  th,td{text-align:left;padding:7px 5px;border-bottom:1px solid rgba(186,230,253,.18)}
   th{color:#a5f3fc;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
   ul{padding-left:18px;line-height:1.6;font-size:14px}
   li{margin-bottom:5px}
@@ -105,27 +105,45 @@
     align-items:center;justify-content:space-between;
   }
 
-  /* Pas 3: Tauler */
+  /* Pas 3: Tauler (més lluminós i clar) */
+  .board-card{
+    background:linear-gradient(180deg,rgba(240,249,255,.97),rgba(224,242,254,.96));
+    color:#0f172a;
+    border:2px solid #7dd3fc;
+    border-radius:24px;
+    padding:20px;
+    box-shadow:0 24px 60px rgba(0,0,0,.35);
+  }
+  .board-card .btn.ghost{
+    background:#ffffff;
+    color:#0c4a6e;
+    border:1.5px solid #7dd3fc;
+  }
   .controls{
     display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
     margin-bottom:14px;
   }
   .teams{display:flex;flex-wrap:wrap;gap:8px}
   .team-btn{
-    border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border:1.5px solid #bae6fd;background:#ffffff;color:#0f172a;
     padding:8px 12px;border-radius:14px;font-size:13px;font-weight:700;cursor:pointer;
     display:inline-flex;align-items:center;gap:8px;
+    box-shadow:0 2px 6px rgba(15,23,42,.06);
   }
-  .team-btn.active{outline:2px solid var(--aurora-a);background:rgba(103,232,249,.14)}
-  .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .team-btn.active{
+    outline:2.5px solid #0284c7;
+    background:#e0f2fe;
+    border-color:#0284c7;
+  }
+  .dot{width:11px;height:11px;border-radius:50%;display:inline-block;border:1px solid rgba(15,23,42,.2)}
   .dice-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 
   /* Dau digital */
   .die{
     width:58px;height:58px;border-radius:16px;
-    background:linear-gradient(145deg,#f8fafc,#cbd5e1);
-    color:#051020;border:2px solid rgba(103,232,249,.75);
-    box-shadow:0 10px 24px rgba(0,0,0,.4), inset 0 2px 3px rgba(255,255,255,.85);
+    background:linear-gradient(145deg,#ffffff,#e2e8f0);
+    color:#0f172a;border:2px solid #0284c7;
+    box-shadow:0 8px 20px rgba(2,132,199,.22), inset 0 2px 3px #ffffff;
     display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
     padding:9px;gap:3px;place-items:center;
     transition:transform .16s ease;
@@ -138,12 +156,13 @@
     80%{transform:rotate(-12deg) scale(1.06)}
     100%{transform:rotate(0deg) scale(1)}
   }
-  .pip{width:9px;height:9px;border-radius:50%;background:#051020;opacity:0;transform:scale(.4);transition:opacity .12s,transform .12s}
+  .pip{width:9px;height:9px;border-radius:50%;background:#0f172a;opacity:0;transform:scale(.4);transition:opacity .12s,transform .12s}
   .pip.on{opacity:1;transform:scale(1)}
 
   .dice-readout{
     min-width:170px;padding:9px 13px;border-radius:14px;
-    background:var(--card);border:1px solid var(--line);font-size:14px;text-align:center;
+    background:#ffffff;color:#0c4a6e;border:1.5px solid #7dd3fc;
+    font-size:14px;font-weight:700;text-align:center;
   }
   .board{
     display:grid;
@@ -152,73 +171,76 @@
   }
   @media(max-width:560px){.board{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}}
   .tile{
-    position:relative;min-height:76px;border-radius:14px;padding:7px;
-    background:var(--card);border:1px solid rgba(165,243,252,.16);
+    position:relative;min-height:78px;border-radius:14px;padding:8px;
+    background:#ffffff;border:1.5px solid #bae6fd;
     display:flex;flex-direction:column;justify-content:space-between;
-    cursor:pointer;text-align:left;color:var(--ink);
+    cursor:pointer;text-align:left;color:#0f172a;
+    box-shadow:0 2px 6px rgba(15,23,42,.05);
   }
-  .tile.selected{outline:2px solid var(--aurora-a)}
-  .tile.special-aurora{border-color:rgba(103,232,249,.65);box-shadow:inset 0 0 14px rgba(103,232,249,.16)}
-  .tile.special-wind{border-color:rgba(167,139,250,.65)}
-  .tile.goal{background:linear-gradient(135deg,rgba(52,211,153,.28),rgba(103,232,249,.28));border-color:var(--aurora-b)}
-  .num{font-size:12px;font-weight:800;color:var(--aurora-a)}
-  .label{font-size:10px;line-height:1.2;color:var(--muted)}
+  .tile:hover{background:#f0f9ff;border-color:#38bdf8}
+  .tile.selected{outline:3px solid #0284c7;background:#e0f2fe;border-color:#0284c7}
+  .tile.special-aurora{background:#ecfeff;border-color:#06b6d4;box-shadow:inset 0 0 0 1px rgba(6,182,212,.25)}
+  .tile.special-wind{background:#f5f3ff;border-color:#8b5cf6}
+  .tile.goal{background:linear-gradient(135deg,#bbf7d0,#a5f3fc);border-color:#059669}
+  .num{font-size:13px;font-weight:900;color:#0369a1}
+  .label{font-size:10.5px;line-height:1.25;color:#334155;font-weight:600}
   .tokens{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
-  .token{font-size:10px;font-weight:900;padding:1px 5px;border-radius:999px;color:#051020}
+  .token{font-size:10px;font-weight:900;padding:1.5px 6px;border-radius:999px;color:#051020;border:1px solid rgba(15,23,42,.15)}
 
   .card-modal{
-    margin-top:14px;padding:16px 18px;border-radius:18px;
-    background:rgba(10,36,61,.94);border:1px solid var(--aurora-a);
+    margin-top:16px;padding:18px;border-radius:18px;
+    background:#ffffff;border:2px solid #0284c7;
+    box-shadow:0 10px 26px rgba(2,132,199,.14);
     display:grid;gap:12px;
   }
   .card-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
-  .card-head strong{color:var(--aurora-a);font-size:15px}
+  .card-head strong{color:#0369a1;font-size:16px}
   .card-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .card-badge{
-    font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;
-    background:rgba(103,232,249,.16);color:var(--aurora-a);border:1px solid var(--line);
+    font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;
+    background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;
   }
   .timer-pill{
-    font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;
-    background:rgba(52,211,153,.16);color:#6ee7b7;border:1px solid rgba(52,211,153,.4);
+    font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;
+    background:#d1fae5;color:#065f46;border:1px solid #34d399;
   }
-  .timer-pill.done{background:rgba(103,232,249,.22);color:var(--aurora-a);border-color:var(--aurora-a)}
-  .card-prompt{font-size:15px;line-height:1.5;color:var(--ink)}
+  .timer-pill.done{background:#e0f2fe;color:#0369a1;border-color:#0284c7}
+  .card-prompt{font-size:16px;line-height:1.55;color:#0f172a;font-weight:600}
 
   .timer-bar{
     display:flex;flex-wrap:wrap;gap:8px;align-items:center;
     padding:10px 12px;border-radius:14px;
-    background:rgba(5,16,32,.65);border:1px solid rgba(165,243,252,.16);
+    background:#f0f9ff;border:1px solid #bae6fd;
   }
-  .timer-bar label{font-size:12px;color:var(--muted)}
+  .timer-bar label{font-size:12.5px;color:#0c4a6e;font-weight:600}
   .timer-bar input{
-    width:68px;background:var(--bg-0);color:var(--ink);border:1px solid var(--line);
-    border-radius:10px;padding:6px 8px;font-size:13px;font-weight:700;
+    width:68px;background:#ffffff;color:#0f172a;border:1.5px solid #7dd3fc;
+    border-radius:10px;padding:6px 8px;font-size:13px;font-weight:800;
   }
 
   details.answer-box{
-    border-radius:14px;background:rgba(5,16,32,.82);
-    border:1px solid rgba(165,243,252,.22);overflow:hidden;
+    border-radius:14px;background:#f8fafc;
+    border:1.5px solid #7dd3fc;overflow:hidden;
   }
   details.answer-box summary{
     list-style:none;cursor:pointer;padding:11px 14px;
-    font-size:13px;font-weight:800;color:var(--aurora-a);
+    font-size:13.5px;font-weight:800;color:#0369a1;
     display:flex;align-items:center;justify-content:space-between;gap:8px;
   }
   details.answer-box summary::-webkit-details-marker{display:none}
-  details.answer-box.locked summary{opacity:.65;cursor:not-allowed}
-  .answer-body{padding:0 14px 13px;font-size:14px;line-height:1.5;color:#e6f4ff}
+  details.answer-box.locked summary{opacity:.7;cursor:not-allowed;color:#475569}
+  .answer-body{padding:0 14px 13px;font-size:14.5px;line-height:1.5;color:#0f172a;font-weight:500}
 
   .turn-resolver{
     padding:12px 14px;border-radius:14px;
-    background:rgba(5,16,32,.75);border:1px solid rgba(165,243,252,.2);
+    background:#f0f9ff;border:1.5px solid #bae6fd;
     display:grid;gap:10px;
   }
   .turn-resolver[hidden]{display:none}
-  .turn-status{font-size:13px;color:var(--muted)}
+  .turn-status{font-size:13.5px;color:#0c4a6e;font-weight:600}
   .steal-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   select{
-    background:var(--bg-0);color:var(--ink);border:1px solid var(--line);
+    background:#ffffff;color:#0f172a;border:1.5px solid #7dd3fc;
     border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700;
   }
   .card-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -269,7 +291,7 @@
             </section>
           </div>
           <div class="story-footer">
-            <span class="label" style="font-size:13px">Tot a punt per començar la partida.</span>
+            <span class="label" style="font-size:13px;color:#dbeafe">Tot a punt per començar la partida.</span>
             <button class="btn" id="openBoardFromStoryBtn" type="button">Continua cap al tauler →</button>
           </div>
         </section>
