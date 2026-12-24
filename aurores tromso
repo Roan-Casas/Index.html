@@ -1,0 +1,76 @@
+python3 - << 'PY'
+html = """<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Les Aurores de Tromsø</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{min-height:100dvh;padding:24px 16px 64px;color:#e6f4ff;font-family:-apple-system,system-ui,sans-serif;background:radial-gradient(ellipse 120% 45% at 20% 0%,rgba(34,211,238,.28),transparent 60%),radial-gradient(ellipse 90% 40% at 85% 8%,rgba(52,211,153,.20),transparent 55%),linear-gradient(180deg,#051020 0%,#0a243d 55%,#06111d 100%)}
+  .wrap{max-width:720px;margin:0 auto}
+  details.cover{background:rgba(7,22,38,.86);border:1px solid rgba(165,243,252,.26);border-radius:26px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  summary.hero{list-style:none;cursor:pointer;padding:34px 24px 28px;text-align:center;display:block;-webkit-tap-highlight-color:transparent}
+  summary.hero::-webkit-details-marker{display:none}
+  .tag{display:inline-block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#67e8f9;margin-bottom:12px}
+  h1{font-size:clamp(30px,7vw,48px);line-height:1.05;font-weight:900;margin-bottom:12px}
+  .sub{color:#bae6fd;font-size:16px;line-height:1.5;max-width:520px;margin:0 auto 22px}
+  .cta{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:999px;font-weight:800;font-size:15px;color:#051020;background:linear-gradient(90deg,#67e8f9,#34d399)}
+  details.cover[open] .cta-text::before{content:"Amaga la rondalla · "}
+  details.cover:not([open]) .cta-text::before{content:"Obre la rondalla · "}
+  .panel{padding:4px 22px 28px;border-top:1px solid rgba(165,243,252,.14)}
+  section{background:rgba(5,16,32,.68);border:1px solid rgba(165,243,252,.14);border-radius:18px;padding:18px 20px;margin-top:14px}
+  h2{font-size:17px;color:#67e8f9;margin-bottom:8px}
+  p{line-height:1.6;margin-bottom:10px;color:#e2f1ff}
+  p:last-child{margin-bottom:0}
+  table{width:100%;border-collapse:collapse;margin-top:6px;font-size:15px}
+  th,td{text-align:left;padding:9px 6px;border-bottom:1px solid rgba(165,243,252,.12)}
+  th{color:#a5f3fc;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+  ul{padding-left:18px;line-height:1.65;color:#e2f1ff}
+  li{margin-bottom:6px}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <details class="cover">
+      <summary class="hero">
+        <span class="tag">69° 39′ N · Nadal a Tromsø</span>
+        <h1>Les Aurores de Tromsø</h1>
+        <p class="sub">36 caselles, 5 targetes per casella i el cel polar com a premi. Toca la caràtula per desplegar la rondalla.</p>
+        <span class="cta"><span class="cta-text"></span>▾</span>
+      </summary>
+      <div class="panel">
+        <section>
+          <h2>La crònica del nord</h2>
+          <p>A finals de desembre, quan el sol s’amaga sota l’horitzó i la nit polar tenyeix la neu de blau elèctric, el cel de Tromsø es desperta amb cortines de llum verda i violeta.</p>
+          <p>Cada casella amaga cinc targetes numerades; el «Guàrdia de l’Aurora» marca el ritme amb el cronòmetre i el mòbil entra en joc com a eina de cursa oberta.</p>
+        </section>
+        <section>
+          <h2>Els equips (parelles)</h2>
+          <table>
+            <thead><tr><th>Equip</th><th>Integrants</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Equip A</strong></td><td>Àngela i Margarita</td></tr>
+              <tr><td><strong>Equip B</strong></td><td>Júlita i Jordi</td></tr>
+              <tr><td><strong>Equip C</strong></td><td>Anna i Marta</td></tr>
+              <tr><td><strong>Equip D</strong></td><td>Josep i Albert</td></tr>
+            </tbody>
+          </table>
+        </section>
+        <section>
+          <h2>Normes ràpides</h2>
+          <ul>
+            <li><strong>Velocitat compartida:</strong> tots els equips poden buscar al mòbil alhora; qui encerta més ràpid guanya la tirada.</li>
+            <li><strong>Penalitzacions:</strong> resposta errònia o tardana implica penalització (perd els punts guanyats i retrocedeix 1 casella).</li>
+            <li><strong>Bloc de targetes:</strong> s’agafa la primera del número de casella i, en acabar, passa al final.</li>
+          </ul>
+        </section>
+      </div>
+    </details>
+  </div>
+</body>
+</html>"""
+open("/root/dau/index.html", "w", encoding="utf-8").write(html)
+print("OK", len(html))
+PY
+chmod 644 /root/dau/index.html
