@@ -394,7 +394,7 @@
     <header class="cover">
       <span class="tag">69° 39′ N · Nadal 2026</span>
       <h1>Viatge a l'Àrtic</h1>
-      <p class="sub">Embarcament sense número, 36 caselles en espiral, preguntes de 4 opcions sense repetir i puntuació automàtica.</p>
+      <p class="sub">Embarcament (30 de desembre), 36 caselles en espiral, preguntes de 4 opcions sense repetir i puntuació automàtica.</p>
       <div class="step-actions">
         <button class="btn" id="toggleStoryBtn" type="button">1. Desplega la rondalla</button>
         <button class="btn ghost" id="toggleBoardBtn" type="button">2. Desplega el tauler</button>
@@ -463,13 +463,13 @@
             </div>
           </div>
 
-          <div class="embark-bar" aria-label="Embarcament">
+          <div class="embark-bar" aria-label="Embarcament · 30 de desembre">
             <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
               <button class="embark-btn selected" id="embarkBtn" type="button">
                 <span>✈️</span>
-                <span>Embarcament</span>
+                <span>Embarcament · 30 de desembre</span>
               </button>
-              <span class="embark-note">Sense número · Sortida cap a #1 → #36</span>
+              <span class="embark-note">Sense número · 30 de desembre · Sortida cap a #1 → #36</span>
             </div>
             <div class="tokens" id="embarkTokens"></div>
           </div>
@@ -480,7 +480,7 @@
 
           <div class="card-modal" id="cardInfo">
             <div class="card-head">
-              <strong id="cardTitle">Embarcament</strong>
+              <strong id="cardTitle">Embarcament · 30 de desembre</strong>
               <div class="card-meta">
                 <span class="card-badge" id="cardCounter">Targeta 1 / 5</span>
                 <span class="timer-pill" id="timerBadge">Temps: 30 s</span>
@@ -674,7 +674,7 @@
   const startTimerBtn = document.getElementById("startTimerBtn");
 
   function posLabel(pos) {
-    return pos === 0 ? "Embarcament" : `#${pos}`;
+    return pos === 0 ? "Embarcament · 30 de desembre" : `#${pos}`;
   }
 
   function setDieValue(val) {
@@ -732,8 +732,8 @@
 
   function renderQuestionPanel() {
     const { item, cardIdx } = getQuestionForTile(selectedTile);
-    const info = selectedTile === 0 ? { title: "Embarcament" } : TILES[selectedTile];
-    cardTitle.textContent = `${selectedTile === 0 ? "Embarcament" : `#${selectedTile} · ${info.title}`}` +
+    const info = selectedTile === 0 ? { title: "Embarcament · 30 de desembre" } : TILES[selectedTile];
+    cardTitle.textContent = `${selectedTile === 0 ? "Embarcament · 30 de desembre" : `#${selectedTile} · ${info.title}`}` +
       (currentRoll !== null ? ` · Torn: ${TEAMS[active].name} (dau ${currentRoll})` : "");
     cardCounter.textContent = `Targeta ${cardIdx} / 5`;
     cardPrompt.textContent = item.q;
