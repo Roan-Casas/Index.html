@@ -262,9 +262,9 @@
             <section class="box">
               <h2>Normes ràpides</h2>
               <ul>
-                <li><strong>Encert del torn:</strong> avança a la casella del dau.</li>
-                <li><strong>Error o sense resposta:</strong> 1 casella per sota de l’objectiu (sense superar la posició actual).</li>
-                <li><strong>Robatori / encert rival:</strong> el rival avança els punts del dau; això no impedeix que l’equip del torn faci el seu moviment.</li>
+                <li><strong>Encert del torn:</strong> avança els punts del dau.</li>
+                <li><strong>Error o sense resposta:</strong> avança els punts del dau menys 1 (mínim 0).</li>
+                <li><strong>Robatori / encert rival:</strong> el rival avança els punts del dau; això no bloqueja el torn.</li>
               </ul>
             </section>
           </div>
@@ -321,8 +321,8 @@
             <div class="turn-resolver" id="turnResolver" hidden>
               <div class="turn-status" id="turnStatus"></div>
               <div class="card-actions">
-                <button class="btn square" id="hitBtn" type="button">Ha encertat (c. objectiu)</button>
-                <button class="btn square ghost" id="missBtn" type="button">Falla / no respon</button>
+                <button class="btn square" id="hitBtn" type="button">Ha encertat (+dau)</button>
+                <button class="btn square ghost" id="missBtn" type="button">Falla / no respon (+dau - 1)</button>
               </div>
               <div class="steal-row">
                 <label for="stealTeamSelect" class="turn-status">Robatori (bonifica el rival sense bloquejar el torn):</label>
@@ -561,7 +561,7 @@
     turnResolver.hidden = false;
     turnStatus.textContent =
       `${team.name} (c.${pendingRoll.startPos}) ha tret +${pendingRoll.roll}: ` +
-      `si encerta → c.${pendingRoll.targetPos}; si falla → c.${pendingRoll.missPos} (sense superar c.${pendingRoll.startPos})${stealNote}.`;
+      `si encerta → c.${pendingRoll.targetPos}; si falla → +${pendingRoll.missDelta} (c.${pendingRoll.missPos})${stealNote}.`;
 
     stealTeamSelect.innerHTML = "";
     TEAMS.forEach((t, i) => {
@@ -681,9 +681,10 @@
         dieFace.classList.remove("rolling");
 
         const targetPos = Math.min(TOTAL, startPos + finalRoll);
-        const missPos = Math.min(startPos, Math.max(1, targetPos - 1));
+        const missDelta = Math.max(0, finalRoll - 1);
+        const missPos = Math.max(1, Math.min(TOTAL, startPos + missDelta));
 
-        pendingRoll = { teamIndex: active, startPos, roll: finalRoll, targetPos, missPos, stolenBy: null };
+        pendingRoll = { teamIndex: active, startPos, roll: finalRoll, targetPos, missDelta, missPos, stolenBy: null };
         selectedTile = targetPos;
         diceOut.textContent = `${team.name}: dau ${finalRoll} (obj. c.${targetPos})`;
 
@@ -728,7 +729,7 @@
     const team = TEAMS[pendingRoll.teamIndex];
     team.pos = pendingRoll.missPos;
     selectedTile = team.pos;
-    diceOut.textContent = `${team.name}: falla → c.${team.pos}`;
+    diceOut.textContent = `${team.name}: falla (+${pendingRoll.missDelta}) → c.${team.pos}`;
     pendingRoll = null;
     syncResolver();
     renderTeams();
