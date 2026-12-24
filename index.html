@@ -150,11 +150,54 @@
   }
   .card-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
   .card-head strong{color:var(--aurora-a);font-size:15px}
+  .card-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .card-badge{
     font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;
     background:rgba(103,232,249,.16);color:var(--aurora-a);border:1px solid var(--line);
   }
+  .timer-pill{
+    font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;
+    background:rgba(52,211,153,.16);color:#6ee7b7;border:1px solid rgba(52,211,153,.4);
+  }
+  .timer-pill.done{background:rgba(103,232,249,.22);color:var(--aurora-a);border-color:var(--aurora-a)}
   .card-prompt{font-size:15px;line-height:1.5;color:var(--ink)}
+
+  .timer-bar{
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+    padding:10px 12px;border-radius:14px;
+    background:rgba(5,16,32,.65);border:1px solid rgba(165,243,252,.16);
+  }
+  .timer-bar label{font-size:12px;color:var(--muted)}
+  .timer-bar input{
+    width:68px;background:var(--bg-0);color:var(--ink);border:1px solid var(--line);
+    border-radius:10px;padding:6px 8px;font-size:13px;font-weight:700;
+  }
+
+  details.answer-box{
+    border-radius:14px;background:rgba(5,16,32,.82);
+    border:1px solid rgba(165,243,252,.22);overflow:hidden;
+  }
+  details.answer-box summary{
+    list-style:none;cursor:pointer;padding:11px 14px;
+    font-size:13px;font-weight:800;color:var(--aurora-a);
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+  }
+  details.answer-box summary::-webkit-details-marker{display:none}
+  details.answer-box.locked summary{opacity:.65;cursor:not-allowed}
+  .answer-body{padding:0 14px 13px;font-size:14px;line-height:1.5;color:#e6f4ff}
+
+  .turn-resolver{
+    padding:12px 14px;border-radius:14px;
+    background:rgba(5,16,32,.75);border:1px solid rgba(165,243,252,.2);
+    display:grid;gap:10px;
+  }
+  .turn-resolver[hidden]{display:none}
+  .turn-status{font-size:13px;color:var(--muted)}
+  .steal-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  select{
+    background:var(--bg-0);color:var(--ink);border:1px solid var(--line);
+    border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700;
+  }
   .card-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 </style>
 </head>
@@ -196,9 +239,9 @@
             <section class="box">
               <h2>Normes ràpides</h2>
               <ul>
-                <li><strong>Velocitat compartida:</strong> tots els equips poden buscar al mòbil alhora.</li>
-                <li><strong>Penalització:</strong> error o retard → retrocedeix 1 casella.</li>
-                <li><strong>Bloc de targetes:</strong> 5 targetes per casella; en acabar, rota al final.</li>
+                <li><strong>Encert del torn:</strong> avança a la casella del dau.</li>
+                <li><strong>Error o sense resposta:</strong> 1 casella per sota de l’objectiu (sense superar la posició actual).</li>
+                <li><strong>Robatori / encert rival:</strong> el rival avança els punts del dau; això no impedeix que l’equip del torn faci el seu moviment.</li>
               </ul>
             </section>
           </div>
@@ -228,9 +271,38 @@
           <div class="card-modal" id="cardInfo">
             <div class="card-head">
               <strong id="cardTitle">Casella 1 · Sortida · Nit polar</strong>
-              <span class="card-badge" id="cardCounter">Targeta 1 / 5</span>
+              <div class="card-meta">
+                <span class="card-badge" id="cardCounter">Targeta 1 / 5</span>
+                <span class="timer-pill" id="timerBadge">Temps: 20 s</span>
+              </div>
             </div>
             <p class="card-prompt" id="cardPrompt">Toca qualsevol casella o llança el dau per treure la pregunta o prova corresponent.</p>
+
+            <div class="timer-bar">
+              <label for="secondsInput">Segons per contestar:</label>
+              <input id="secondsInput" type="number" min="5" max="180" value="20">
+              <button class="btn square" id="startTimerBtn" type="button">Inicia compte enrere</button>
+              <button class="btn square ghost" id="unlockAnswerBtn" type="button">Mostra resposta ara</button>
+            </div>
+
+            <details class="answer-box locked" id="answerBox">
+              <summary id="answerSummary">Resposta bloquejada (espera el temps)</summary>
+              <div class="answer-body" id="answerBody">—</div>
+            </details>
+
+            <div class="turn-resolver" id="turnResolver" hidden>
+              <div class="turn-status" id="turnStatus"></div>
+              <div class="card-actions">
+                <button class="btn square" id="hitBtn" type="button">Ha encertat (c. objectiu)</button>
+                <button class="btn square ghost" id="missBtn" type="button">Falla / no respon</button>
+              </div>
+              <div class="steal-row">
+                <label for="stealTeamSelect" class="turn-status">Robatori (bonifica el rival sense bloquejar el torn):</label>
+                <select id="stealTeamSelect"></select>
+                <button class="btn square ghost" id="stealBtn" type="button">Dóna els punts al rival</button>
+              </div>
+            </div>
+
             <div class="card-actions">
               <button class="btn square" id="nextCardBtn" type="button">Següent targeta (rota)</button>
               <button class="btn square ghost" id="effectBtn" type="button" style="display:none"></button>
@@ -262,19 +334,43 @@
   };
 
   const BANK = [
-    ["Prova ràpida: digueu en veu alta el nom de la ciutat del nord on passa la partida.", "Pregunta: a quina latitud aproximada es troba Tromsø?", "Repte: mimeu una cortina d’aurora boreal durant 10 segons.", "Curiositat: per què l’aurora sol veure’s verda?", "Comodí: trieu qui llegeix la propera targeta."],
-    ["Pregunta: quin fenomen solar origina les aurores?", "Prova: nomeneu dos països escandinaus.", "Repte: feu una foto mental del grup en posició de fred polar.", "Pregunta: què significa «nit polar»?", "Repte: digueu 3 paraules d’hivern en anglès."],
-    ["Pregunta: quin mar banya la costa de Tromsø?", "Repte: imiteu el so del vent gelat.", "Pregunta: quin color de llum és més freqüent a l’altura de l’aurora?", "Prova: endevineu un mes sense sol a dalt del cercle polar.", "Pregunta: quin transport s’usa molt en rutes àrtiques?"],
-    ["Repte: 15 segons per dir 3 elements de roba tèrmica.", "Pregunta: què és un fiord?", "Prova: expliqueu en una frase què és una capa base de llana.", "Pregunta: quin animal associaries a la tundra?", "Repte: feu un brindis imaginari amb xocolata calenta."],
-    ["Pregunta: per què la neu de vegades es veu blavosa al capvespre?", "Repte: camineu a càmera lenta com si hi hagués gel.", "Pregunta: quin aparell protegeix la càmera del fred?", "Prova: digueu el nom d’un satèl·lit o observatori espacial.", "Pregunta: què és l’hora blava?"],
-    ["Aurora verda: digueu 2 coses que cal fer abans d’anar a caçar aurores.", "Pregunta: quin índex sol mesurar l’activitat geomagnètica?", "Repte: celebreu el +1 amb un aplaudiment sincronitzat.", "Pregunta: quin cel és millor: ennuvolat o serè?", "Prova: digueu una ciutat més al nord que Barcelona."],
-    ["Pregunta: quin continent és Noruega?", "Repte: mimeu enfocar una càmera amb guants gruixuts.", "Pregunta: quin element químic predomina en l’emissió verda?", "Prova: citeu un oceà que toqui Europa.", "Pregunta: què vol dir «cercle polar àrtic»?"],
-    ["Pregunta: quin instrument ajuda a orientar-se en la foscor?", "Repte: 10 segons explicant per què cal hidratar-se al fred.", "Pregunta: quin tipus de precipitació és més habitual a Tromsø al desembre?", "Prova: digueu un mot noruec relacionat amb l’hivern o la neu.", "Pregunta: quin risc té parar el motor en zones gelades?"],
-    ["Pregunta: què és un telescopi o un trípode en una sortida nocturna?", "Repte: feu el gest d’abrigar-vos fins a les orelles en 5 segons.", "Pregunta: quin és el punt cardinal cap on mireu l’aurora?", "Prova: endevineu una paraula catalana per a «gelada».", "Pregunta: per què cal portar frontal amb llum vermella?"],
-    ["Pregunta: quin fenomen fa que el sol no surti durant setmanes?", "Repte: digueu 3 coses que no poden faltar a la motxilla.", "Pregunta: quin gas pot tenyir de lila o vermell l’aurora?", "Prova: expliqueu la diferència entre neu i calamarsa.", "Pregunta: quin és el millor moment per fer una pausa calenta?"]
+    [
+      { q: "Prova ràpida: digueu en veu alta el nom de la ciutat del nord on passa la partida.", a: "Tromsø (Noruega)." },
+      { q: "Pregunta: a quina latitud aproximada es troba Tromsø?", a: "Al voltant dels 69° 39′ N, dins del cercle polar àrtic." },
+      { q: "Repte: mimeu una cortina d’aurora boreal durant 10 segons.", a: "Validació del Guàrdia de l’Aurora: moviment fluid i ascendent." },
+      { q: "Curiositat: per què l’aurora sol veure’s verda?", a: "Per la col·lisió de partícules solars amb àtoms d’oxigen a gran altitud." },
+      { q: "Comodí: trieu qui llegeix la propera targeta.", a: "Lliure elecció del grup." }
+    ],
+    [
+      { q: "Pregunta: quin fenomen solar origina les aurores?", a: "El vent solar i les tempestes geomagnètiques." },
+      { q: "Prova: nomeneu dos països escandinaus.", a: "Noruega, Suècia o Dinamarca (qualsevol parell vàlid)." },
+      { q: "Repte: feu una foto mental del grup en posició de fred polar.", a: "Validació del Guàrdia de l’Aurora." },
+      { q: "Pregunta: què significa «nit polar»?", a: "Quan el sol no arriba a sortir per sobre de l’horitzó durant més de 24 hores." },
+      { q: "Repte: digueu 3 paraules d’hivern en anglès.", a: "Per exemple: snow, ice, frost, aurora, cold." }
+    ],
+    [
+      { q: "Pregunta: quin mar banya la costa de Tromsø?", a: "El mar de Noruega (a l’Atlàntic nord)." },
+      { q: "Repte: imiteu el so del vent gelat.", a: "Validació del Guàrdia de l’Aurora." },
+      { q: "Pregunta: quin color de llum és més freqüent a l’altura de l’aurora?", a: "El verd." },
+      { q: "Prova: endevineu un mes sense sol a dalt del cercle polar.", a: "Desembre (o gener, segons la latitud)." },
+      { q: "Pregunta: quin transport s’usa molt en rutes àrtiques?", a: "Ferri, vaixell o vehicles preparats per a neu/gel." }
+    ],
+    [
+      { q: "Repte: 15 segons per dir 3 elements de roba tèrmica.", a: "Samarreta tèrmica, forro polar, paravent/plomissol, guants o mitjons de llana." },
+      { q: "Pregunta: què és un fiord?", a: "Un braç de mar estret i profund excavat per una glacera." },
+      { q: "Prova: expliqueu en una frase què és una capa base de llana.", a: "La peça en contacte amb la pell que manté la calor i evacua la humitat." },
+      { q: "Pregunta: quin animal associaries a la tundra?", a: "Ren, guineu àrtica o bover." },
+      { q: "Repte: feu un brindis imaginari amb xocolata calenta.", a: "Validació del Guàrdia de l’Aurora." }
+    ],
+    [
+      { q: "Pregunta: per què la neu de vegades es veu blavosa al capvespre?", a: "Per la dispersió de la llum blava i la reflexió del cel." },
+      { q: "Repte: camineu a càmera lenta com si hi hagués gel.", a: "Validació del Guàrdia de l’Aurora." },
+      { q: "Pregunta: quin aparell protegeix la càmera del fred?", a: "Bateries de recanvi resguardades i funda/trípode estable." },
+      { q: "Prova: digueu el nom d’un satèl·lit o observatori espacial.", a: "Per exemple: Tromsø Geophysical Observatory o NOAA." },
+      { q: "Pregunta: què és l’hora blava?", a: "El període del crepuscle en què el cel pren un to blau profund." }
+    ]
   ];
 
-  // Estat de rotació de targetes per casella (índex 0..4)
   const cardCursor = {};
   for (let n = 1; n <= TOTAL; n++) cardCursor[n] = 0;
 
@@ -282,6 +378,11 @@
   let boardOpen = false;
   let active = 0;
   let selectedTile = 1;
+  let pendingRoll = null;
+
+  let timerInterval = null;
+  let remainingSeconds = 20;
+  let answerUnlocked = false;
 
   const storyStage = document.getElementById("storyStage");
   const boardStage = document.getElementById("boardStage");
@@ -293,32 +394,139 @@
   const cardTitle = document.getElementById("cardTitle");
   const cardCounter = document.getElementById("cardCounter");
   const cardPrompt = document.getElementById("cardPrompt");
+  const timerBadge = document.getElementById("timerBadge");
+  const secondsInput = document.getElementById("secondsInput");
+  const startTimerBtn = document.getElementById("startTimerBtn");
+  const unlockAnswerBtn = document.getElementById("unlockAnswerBtn");
+  const answerBox = document.getElementById("answerBox");
+  const answerSummary = document.getElementById("answerSummary");
+  const answerBody = document.getElementById("answerBody");
   const effectBtn = document.getElementById("effectBtn");
+  const turnResolver = document.getElementById("turnResolver");
+  const turnStatus = document.getElementById("turnStatus");
+  const stealTeamSelect = document.getElementById("stealTeamSelect");
+  const stealBtn = document.getElementById("stealBtn");
+
+  function getConfiguredSeconds() {
+    const v = Number(secondsInput.value);
+    return Number.isFinite(v) && v >= 5 ? Math.min(180, Math.round(v)) : 20;
+  }
+
+  function stopTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
+
+  function syncAnswerLock() {
+    answerBox.classList.toggle("locked", !answerUnlocked);
+    if (answerUnlocked) {
+      answerSummary.textContent = "Resposta (toca per desplegar / amagar)";
+      timerBadge.classList.add("done");
+      timerBadge.textContent = "Resposta disponible";
+    } else {
+      answerBox.open = false;
+      answerSummary.textContent = `Resposta bloquejada (${remainingSeconds} s restants)`;
+      timerBadge.classList.remove("done");
+      timerBadge.textContent = `Temps: ${remainingSeconds} s`;
+    }
+  }
+
+  function startCountdown(autoStart = false) {
+    stopTimer();
+    remainingSeconds = getConfiguredSeconds();
+    answerUnlocked = false;
+    answerBox.open = false;
+    syncAnswerLock();
+
+    if (!autoStart) return;
+    startTimerBtn.textContent = "Reinicia compte enrere";
+    timerInterval = setInterval(() => {
+      remainingSeconds -= 1;
+      if (remainingSeconds <= 0) {
+        remainingSeconds = 0;
+        answerUnlocked = true;
+        stopTimer();
+        startTimerBtn.textContent = "Inicia compte enrere";
+        syncAnswerLock();
+        answerBox.open = true;
+      } else {
+        syncAnswerLock();
+      }
+    }, 1000);
+  }
+
+  answerBox.addEventListener("toggle", () => {
+    if (!answerUnlocked && answerBox.open) {
+      answerBox.open = false;
+    }
+  });
+
+  startTimerBtn.onclick = () => startCountdown(true);
+
+  unlockAnswerBtn.onclick = () => {
+    stopTimer();
+    remainingSeconds = 0;
+    answerUnlocked = true;
+    startTimerBtn.textContent = "Inicia compte enrere";
+    syncAnswerLock();
+    answerBox.open = true;
+  };
 
   function getCardsForTile(n) {
     const base = BANK[(n - 1) % BANK.length];
     const sp = SPECIALS[n];
     if (!sp) return base;
     return [
-      `Casella especial (${sp.label}): ${base[0]}`,
+      { q: `Casella especial (${sp.label}): ${base[0].q}`, a: base[0].a },
       ...base.slice(1)
     ];
   }
 
-  function renderCard(tileNum, prefix = "") {
+  function renderCard(tileNum, prefix = "", autoTimer = false) {
     const cards = getCardsForTile(tileNum);
     const idx = cardCursor[tileNum] % cards.length;
+    const item = cards[idx];
     const sp = SPECIALS[tileNum];
     cardTitle.textContent = `${prefix ? prefix + " · " : ""}Casella ${tileNum} · ${sp ? sp.label : "Bloc estàndard"}`;
     cardCounter.textContent = `Targeta ${idx + 1} / ${cards.length}`;
-    cardPrompt.textContent = cards[idx];
+    cardPrompt.textContent = item.q;
+    answerBody.textContent = item.a;
 
-    if (sp && sp.delta !== 0) {
-      effectBtn.style.display = "inline-flex";
+    const hasDelta = Boolean(sp && sp.delta !== 0);
+    effectBtn.style.display = hasDelta ? "inline-flex" : "none";
+    if (hasDelta) {
       effectBtn.textContent = sp.delta > 0 ? `Aplica efecte (+${sp.delta})` : `Aplica efecte (${sp.delta})`;
-    } else {
-      effectBtn.style.display = "none";
     }
+
+    startCountdown(autoTimer);
+  }
+
+  function syncResolver() {
+    if (!pendingRoll) {
+      turnResolver.hidden = true;
+      return;
+    }
+    const team = TEAMS[pendingRoll.teamIndex];
+    const stealNote = pendingRoll.stolenBy !== null
+      ? ` · Robatori aplicat a ${TEAMS[pendingRoll.stolenBy].name} (+${pendingRoll.roll})`
+      : "";
+    turnResolver.hidden = false;
+    turnStatus.textContent =
+      `${team.name} (c.${pendingRoll.startPos}) ha tret +${pendingRoll.roll}: ` +
+      `si encerta → c.${pendingRoll.targetPos}; si falla → c.${pendingRoll.missPos} (sense superar c.${pendingRoll.startPos})${stealNote}.`;
+
+    stealTeamSelect.innerHTML = "";
+    TEAMS.forEach((t, i) => {
+      if (i === pendingRoll.teamIndex) return;
+      const opt = document.createElement("option");
+      opt.value = String(i);
+      const stealTarget = Math.min(TOTAL, t.pos + pendingRoll.roll);
+      opt.textContent = `${t.name} (c.${t.pos} → c.${stealTarget})`;
+      stealTeamSelect.appendChild(opt);
+    });
+    stealBtn.disabled = pendingRoll.stolenBy !== null;
   }
 
   function syncStages() {
@@ -401,17 +609,62 @@
   document.getElementById("rollBtn").onclick = () => {
     const roll = Math.floor(Math.random() * 6) + 1;
     const team = TEAMS[active];
-    team.pos = Math.min(TOTAL, team.pos + roll);
-    selectedTile = team.pos;
-    diceOut.textContent = `${team.name}: +${roll} → c.${team.pos}`;
+    const startPos = team.pos;
+    const targetPos = Math.min(TOTAL, startPos + roll);
+    const missPos = Math.min(startPos, Math.max(1, targetPos - 1));
+
+    pendingRoll = { teamIndex: active, startPos, roll, targetPos, missPos, stolenBy: null };
+    selectedTile = targetPos;
+    diceOut.textContent = `${team.name}: dau ${roll} (obj. c.${targetPos})`;
+
+    syncResolver();
+    renderBoard();
+    renderCard(targetPos, `${team.name} · dau ${roll}`, true);
+  };
+
+  stealBtn.onclick = () => {
+    if (!pendingRoll || pendingRoll.stolenBy !== null) return;
+    const thiefIndex = Number(stealTeamSelect.value);
+    const thief = TEAMS[thiefIndex];
+    thief.pos = Math.min(TOTAL, thief.pos + pendingRoll.roll);
+    pendingRoll.stolenBy = thiefIndex;
+    selectedTile = thief.pos;
+    diceOut.textContent = `${thief.name} roba +${pendingRoll.roll} → c.${thief.pos}`;
+    syncResolver();
     renderTeams();
     renderBoard();
-    renderCard(team.pos, team.name);
+    renderCard(thief.pos, `${thief.name} · robatori`);
+  };
+
+  document.getElementById("hitBtn").onclick = () => {
+    if (!pendingRoll) return;
+    const team = TEAMS[pendingRoll.teamIndex];
+    team.pos = pendingRoll.targetPos;
+    selectedTile = team.pos;
+    diceOut.textContent = `${team.name}: encert → c.${team.pos}`;
+    pendingRoll = null;
+    syncResolver();
+    renderTeams();
+    renderBoard();
+    renderCard(team.pos, `${team.name} · encert`);
+  };
+
+  document.getElementById("missBtn").onclick = () => {
+    if (!pendingRoll) return;
+    const team = TEAMS[pendingRoll.teamIndex];
+    team.pos = pendingRoll.missPos;
+    selectedTile = team.pos;
+    diceOut.textContent = `${team.name}: falla → c.${team.pos}`;
+    pendingRoll = null;
+    syncResolver();
+    renderTeams();
+    renderBoard();
+    renderCard(team.pos, `${team.name} · falla`);
   };
 
   document.getElementById("nextCardBtn").onclick = () => {
     cardCursor[selectedTile] = (cardCursor[selectedTile] + 1) % 5;
-    renderCard(selectedTile, TEAMS[active].name);
+    renderCard(selectedTile, TEAMS[active].name, true);
   };
 
   effectBtn.onclick = () => {
@@ -429,6 +682,8 @@
   document.getElementById("moveHereBtn").onclick = () => {
     const team = TEAMS[active];
     team.pos = selectedTile;
+    pendingRoll = null;
+    syncResolver();
     renderTeams();
     renderBoard();
     renderCard(selectedTile, team.name);
@@ -439,16 +694,19 @@
     for (let n = 1; n <= TOTAL; n++) cardCursor[n] = 0;
     active = 0;
     selectedTile = 1;
+    pendingRoll = null;
     diceOut.textContent = "Dau: —";
+    syncResolver();
     renderTeams();
     renderBoard();
-    renderCard(1);
+    renderCard(1, "", false);
   };
 
   syncStages();
+  syncResolver();
   renderTeams();
   renderBoard();
-  renderCard(1);
+  renderCard(1, "", false);
 })();
 </script>
 </body>
