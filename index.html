@@ -165,6 +165,39 @@
     font-size:14px;font-weight:700;text-align:center;
   }
 
+  /* Pàrquing de sortida (sense número) */
+  .parking-zone{
+    margin-bottom:10px;
+    padding:10px 12px;
+    border-radius:16px;
+    background:#e0f2fe;
+    border:2px dashed #0284c7;
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .parking-btn{
+    border:1.5px solid #0284c7;
+    background:#ffffff;
+    color:#0c4a6e;
+    border-radius:12px;
+    padding:8px 14px;
+    font-size:13px;
+    font-weight:800;
+    cursor:pointer;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+  }
+  .parking-btn.selected{outline:3px solid #0369a1;background:#f0f9ff}
+  .parking-badge{
+    display:inline-grid;place-items:center;
+    width:24px;height:24px;border-radius:7px;
+    background:#0284c7;color:#ffffff;font-weight:900;font-size:13px;
+  }
+
   /* Fons només del tauler en turquesa claret */
   .board{
     display:grid;
@@ -258,7 +291,7 @@
     <header class="cover">
       <span class="tag">69° 39′ N · Nadal a Tromsø</span>
       <h1>Les Aurores de Tromsø</h1>
-      <p class="sub">36 caselles, 5 targetes per casella i el cel polar com a premi. Desplega primer la rondalla i, tot seguit, el tauler.</p>
+      <p class="sub">Pàrquing de sortida, 36 caselles numerades (1–36), 5 targetes per casella i el cel polar com a premi.</p>
       <div class="step-actions">
         <button class="btn" id="toggleStoryBtn" type="button">1. Desplega la rondalla</button>
         <button class="btn ghost" id="toggleBoardBtn" type="button">2. Desplega el tauler</button>
@@ -322,17 +355,25 @@
             </div>
           </div>
 
+          <div class="parking-zone" aria-label="Pàrquing de sortida">
+            <button class="parking-btn selected" id="parkingBtn" type="button">
+              <span class="parking-badge">P</span>
+              <span>Sortida (Pàrquing)</span>
+            </button>
+            <div class="tokens" id="parkingTokens"></div>
+          </div>
+
           <div class="board" id="board" aria-label="Tauler de 36 caselles"></div>
 
           <div class="card-modal" id="cardInfo">
             <div class="card-head">
-              <strong id="cardTitle">Casella 1 · Sortida · Nit polar</strong>
+              <strong id="cardTitle">Sortida · Pàrquing</strong>
               <div class="card-meta">
                 <span class="card-badge" id="cardCounter">Targeta 1 / 5</span>
                 <span class="timer-pill" id="timerBadge">Temps: 20 s</span>
               </div>
             </div>
-            <p class="card-prompt" id="cardPrompt">Toca qualsevol casella o llança el dau per treure la pregunta o prova corresponent.</p>
+            <p class="card-prompt" id="cardPrompt">Toca qualsevol casella (1–36) o llança el dau per entrar al recorregut.</p>
 
             <div class="timer-bar">
               <label for="secondsInput">Segons per contestar:</label>
@@ -374,13 +415,12 @@
 (() => {
   const TOTAL = 36;
   const TEAMS = [
-    { id: "A", name: "Equip A", color: "#67e8f9", pos: 1 },
-    { id: "B", name: "Equip B", color: "#34d399", pos: 1 },
-    { id: "C", name: "Equip C", color: "#fbbf24", pos: 1 },
-    { id: "D", name: "Equip D", color: "#f472b6", pos: 1 }
+    { id: "A", name: "Equip A", color: "#67e8f9", pos: 0 },
+    { id: "B", name: "Equip B", color: "#34d399", pos: 0 },
+    { id: "C", name: "Equip C", color: "#fbbf24", pos: 0 },
+    { id: "D", name: "Equip D", color: "#f472b6", pos: 0 }
   ];
   const SPECIALS = {
-    1: { label: "Sortida · Nit polar", delta: 0 },
     6: { label: "Aurora verda · +1", delta: 1 },
     12: { label: "Vent del fiord · -1", delta: -1 },
     18: { label: "Mirador de Tromsø", delta: 0 },
@@ -437,12 +477,12 @@
   };
 
   const cardCursor = {};
-  for (let n = 1; n <= TOTAL; n++) cardCursor[n] = 0;
+  for (let n = 0; n <= TOTAL; n++) cardCursor[n] = 0;
 
   let storyOpen = false;
   let boardOpen = false;
   let active = 0;
-  let selectedTile = 1;
+  let selectedTile = 0; // 0 = pàrquing de sortida, 1..36 = caselles numerades
   let pendingRoll = null;
   let isRolling = false;
 
@@ -455,6 +495,8 @@
   const toggleStoryBtn = document.getElementById("toggleStoryBtn");
   const toggleBoardBtn = document.getElementById("toggleBoardBtn");
   const boardEl = document.getElementById("board");
+  const parkingBtn = document.getElementById("parkingBtn");
+  const parkingTokens = document.getElementById("parkingTokens");
   const teamsBar = document.getElementById("teamsBar");
   const dieFace = document.getElementById("dieFace");
   const pips = Array.from(dieFace.querySelectorAll(".pip"));
@@ -475,6 +517,10 @@
   const turnStatus = document.getElementById("turnStatus");
   const stealTeamSelect = document.getElementById("stealTeamSelect");
   const stealBtn = document.getElementById("stealBtn");
+
+  function posLabel(pos) {
+    return pos === 0 ? "Pàrquing" : `c.${pos}`;
+  }
 
   function setDieValue(val) {
     const activePips = PIP_MAP[val] || [];
@@ -549,6 +595,12 @@
   };
 
   function getCardsForTile(n) {
+    if (n === 0) {
+      return [
+        { q: "Pàrquing de sortida: llenceu el dau per entrar a la casella corresponent del recorregut.", a: "Els equips comencen sense número i entren a partir de la casella 1." },
+        ...BANK[0].slice(1)
+      ];
+    }
     const base = BANK[(n - 1) % BANK.length];
     const sp = SPECIALS[n];
     if (!sp) return base;
@@ -563,7 +615,10 @@
     const idx = cardCursor[tileNum] % cards.length;
     const item = cards[idx];
     const sp = SPECIALS[tileNum];
-    cardTitle.textContent = `${prefix ? prefix + " · " : ""}Casella ${tileNum} · ${sp ? sp.label : "Bloc estàndard"}`;
+    const headerLabel = tileNum === 0
+      ? "Sortida · Pàrquing"
+      : `Casella ${tileNum}${sp ? " · " + sp.label : ""}`;
+    cardTitle.textContent = `${prefix ? prefix + " · " : ""}${headerLabel}`;
     cardCounter.textContent = `Targeta ${idx + 1} / ${cards.length}`;
     cardPrompt.textContent = item.q;
     answerBody.textContent = item.a;
@@ -588,8 +643,8 @@
       : "";
     turnResolver.hidden = false;
     turnStatus.textContent =
-      `${team.name} (c.${pendingRoll.startPos}) ha tret +${pendingRoll.roll}: ` +
-      `si encerta → c.${pendingRoll.targetPos}; si falla → +${pendingRoll.missDelta} (c.${pendingRoll.missPos})${stealNote}.`;
+      `${team.name} (${posLabel(pendingRoll.startPos)}) ha tret +${pendingRoll.roll}: ` +
+      `si encerta → c.${pendingRoll.targetPos}; si falla → +${pendingRoll.missDelta} (${posLabel(pendingRoll.missPos)})${stealNote}.`;
 
     stealTeamSelect.innerHTML = "";
     TEAMS.forEach((t, i) => {
@@ -597,7 +652,7 @@
       const opt = document.createElement("option");
       opt.value = String(i);
       const stealTarget = Math.min(TOTAL, t.pos + pendingRoll.roll);
-      opt.textContent = `${t.name} (c.${t.pos} → c.${stealTarget})`;
+      opt.textContent = `${t.name} (${posLabel(t.pos)} → c.${stealTarget})`;
       stealTeamSelect.appendChild(opt);
     });
     stealBtn.disabled = pendingRoll.stolenBy !== null;
@@ -641,7 +696,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "team-btn" + (i === active ? " active" : "");
-      btn.innerHTML = `<span class="dot" style="background:${t.color}"></span>${t.name} (c.${t.pos})`;
+      btn.innerHTML = `<span class="dot" style="background:${t.color}"></span>${t.name} (${posLabel(t.pos)})`;
       btn.onclick = () => {
         if (isRolling) return;
         active = i;
@@ -654,7 +709,22 @@
     });
   }
 
+  function renderParking() {
+    parkingBtn.classList.toggle("selected", selectedTile === 0);
+    const here = TEAMS.filter(t => t.pos === 0);
+    parkingTokens.innerHTML = here.map(t => `<span class="token" style="background:${t.color}">${t.id}</span>`).join("");
+  }
+
+  parkingBtn.onclick = () => {
+    if (isRolling) return;
+    selectedTile = 0;
+    renderParking();
+    renderBoard();
+    renderCard(0);
+  };
+
   function renderBoard() {
+    renderParking();
     boardEl.innerHTML = "";
     for (let n = 1; n <= TOTAL; n++) {
       const tile = document.createElement("button");
@@ -710,7 +780,7 @@
 
         const targetPos = Math.min(TOTAL, startPos + finalRoll);
         const missDelta = Math.max(0, finalRoll - 1);
-        const missPos = Math.max(1, Math.min(TOTAL, startPos + missDelta));
+        const missPos = Math.min(TOTAL, startPos + missDelta);
 
         pendingRoll = { teamIndex: active, startPos, roll: finalRoll, targetPos, missDelta, missPos, stolenBy: null };
         selectedTile = targetPos;
@@ -757,7 +827,7 @@
     const team = TEAMS[pendingRoll.teamIndex];
     team.pos = pendingRoll.missPos;
     selectedTile = team.pos;
-    diceOut.textContent = `${team.name}: falla (+${pendingRoll.missDelta}) → c.${team.pos}`;
+    diceOut.textContent = `${team.name}: falla (+${pendingRoll.missDelta}) → ${posLabel(team.pos)}`;
     pendingRoll = null;
     syncResolver();
     renderTeams();
@@ -774,9 +844,9 @@
     const sp = SPECIALS[selectedTile];
     if (!sp || sp.delta === 0) return;
     const team = TEAMS[active];
-    team.pos = Math.max(1, Math.min(TOTAL, team.pos + sp.delta));
+    team.pos = Math.max(0, Math.min(TOTAL, team.pos + sp.delta));
     selectedTile = team.pos;
-    diceOut.textContent = `${team.name}: ${sp.delta > 0 ? "+" + sp.delta : sp.delta} → c.${team.pos}`;
+    diceOut.textContent = `${team.name}: ${sp.delta > 0 ? "+" + sp.delta : sp.delta} → ${posLabel(team.pos)}`;
     renderTeams();
     renderBoard();
     renderCard(team.pos, team.name);
@@ -794,17 +864,17 @@
 
   document.getElementById("resetBtn").onclick = () => {
     if (isRolling) return;
-    TEAMS.forEach(t => { t.pos = 1; });
-    for (let n = 1; n <= TOTAL; n++) cardCursor[n] = 0;
+    TEAMS.forEach(t => { t.pos = 0; });
+    for (let n = 0; n <= TOTAL; n++) cardCursor[n] = 0;
     active = 0;
-    selectedTile = 1;
+    selectedTile = 0;
     pendingRoll = null;
     setDieValue(1);
     diceOut.textContent = "Dau: —";
     syncResolver();
     renderTeams();
     renderBoard();
-    renderCard(1, "", false);
+    renderCard(0, "", false);
   };
 
   setDieValue(1);
@@ -812,7 +882,7 @@
   syncResolver();
   renderTeams();
   renderBoard();
-  renderCard(1, "", false);
+  renderCard(0, "", false);
 })();
 </script>
 </body>
