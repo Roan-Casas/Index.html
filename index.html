@@ -1,4 +1,398 @@
-<!doctype html>
+<<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viatge a l'Àrtic · Nadal 2026 — Tauler</title>
+<style>
+  :root{
+    --bg-0:#07192f;
+    --bg-1:#0f3457;
+    --panel:rgba(12,35,58,.94);
+    --card:rgba(10,29,48,.86);
+    --ink:#f8fafc;
+    --muted:#dbeafe;
+    --line:rgba(186,230,253,.36);
+    --aurora-a:#67e8f9;
+    --aurora-b:#34d399;
+    --sheet-bg:#f4f7f9;
+    --tile-teal:#58b6c2;
+    --tile-teal-dark:#3a9aa8;
+    --ink-dark:#0f172a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    min-height:100dvh;
+    padding:20px 14px 64px;
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:
+      radial-gradient(ellipse 120% 44% at 18% 0%,rgba(56,189,248,.34),transparent 62%),
+      radial-gradient(ellipse 95% 40% at 85% 6%,rgba(52,211,153,.26),transparent 58%),
+      linear-gradient(180deg,var(--bg-0) 0%,var(--bg-1) 55%,#091f36 100%);
+  }
+  .wrap{max-width:1120px;margin:0 auto;display:grid;gap:16px}
+
+  /* Pas 1: Caràtula */
+  .cover{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:24px;
+    padding:28px 22px 24px;
+    text-align:center;
+    box-shadow:0 22px 55px rgba(0,0,0,.38);
+  }
+  .tag{
+    display:inline-block;
+    font-size:11px;
+    letter-spacing:.2em;
+    text-transform:uppercase;
+    color:var(--aurora-a);
+    margin-bottom:10px;
+  }
+  h1{font-size:clamp(28px,6.5vw,44px);line-height:1.06;font-weight:900;margin-bottom:10px}
+  .sub{color:var(--muted);font-size:15px;line-height:1.5;max-width:580px;margin:0 auto 18px}
+  .step-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+
+  .btn{
+    border:0;border-radius:999px;padding:11px 19px;font-weight:800;font-size:14px;
+    cursor:pointer;color:#051020;
+    background:linear-gradient(90deg,var(--aurora-a),var(--aurora-b));
+  }
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .btn.ghost{
+    background:rgba(255,255,255,.06);color:#f0f9ff;
+    border:1px solid var(--line);font-weight:700;
+  }
+  .btn.square{border-radius:12px;padding:9px 14px}
+
+  /* Revelació progressiva */
+  .stage{
+    display:grid;
+    grid-template-rows:0fr;
+    opacity:0;
+    transform:translateY(10px);
+    transition:grid-template-rows .42s ease, opacity .35s ease, transform .35s ease;
+    pointer-events:none;
+    visibility:hidden;
+  }
+  .stage.open{
+    grid-template-rows:1fr;
+    opacity:1;
+    transform:translateY(0);
+    pointer-events:auto;
+    visibility:visible;
+  }
+  .stage-inner{overflow:hidden;min-height:0}
+
+  /* Pas 2: Rondalla */
+  .story-card{
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:24px;padding:18px;box-shadow:0 22px 55px rgba(0,0,0,.36);
+  }
+  .grid-info{display:grid;gap:12px;margin-top:12px}
+  @media(min-width:720px){.grid-info{grid-template-columns:1.2fr 1fr}}
+  section.box{
+    background:var(--card);border:1px solid rgba(186,230,253,.24);
+    border-radius:18px;padding:16px 18px;
+  }
+  h2{font-size:16px;color:var(--aurora-a);margin-bottom:8px}
+  p{line-height:1.55;margin-bottom:8px;color:#f1f5f9;font-size:14px}
+  p:last-child{margin-bottom:0}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:7px 5px;border-bottom:1px solid rgba(186,230,253,.18)}
+  th{color:#a5f3fc;font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+  ul{padding-left:18px;line-height:1.6;font-size:14px}
+  li{margin-bottom:5px}
+  .story-footer{
+    margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;
+    align-items:center;justify-content:space-between;
+  }
+
+  /* Pas 3: Tauler estil làmina impresa */
+  .board-card{
+    background:var(--sheet-bg);
+    color:var(--ink-dark);
+    border:2px solid #cbd5e1;
+    border-radius:20px;
+    padding:16px;
+    box-shadow:0 24px 60px rgba(0,0,0,.38);
+  }
+  .board-card .btn.ghost{
+    background:#ffffff;
+    color:#0f172a;
+    border:1.5px solid #94a3b8;
+  }
+  .sheet-banner{
+    background:#ffffff;
+    border:1px solid #cbd5e1;
+    border-radius:12px;
+    padding:10px 16px;
+    margin-bottom:12px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    align-items:center;
+    justify-content:space-between;
+    font-size:14px;
+    font-weight:800;
+    color:#0f172a;
+  }
+  .sheet-banner span.submeta{font-weight:600;color:#475569;font-size:13px}
+
+  .controls{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+    margin-bottom:12px;
+  }
+  .teams{display:flex;flex-wrap:wrap;gap:8px}
+  .team-btn{
+    border:1.5px solid #cbd5e1;background:#ffffff;color:#0f172a;
+    padding:7px 12px;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;
+    display:inline-flex;align-items:center;gap:8px;
+  }
+  .team-btn.active{outline:2.5px solid #0284c7;background:#e0f2fe;border-color:#0284c7}
+  .dot{width:11px;height:11px;border-radius:50%;display:inline-block;border:1px solid rgba(15,23,42,.25)}
+  .dice-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+  .die{
+    width:52px;height:52px;border-radius:13px;
+    background:#ffffff;color:#0f172a;border:2px solid #0f172a;
+    display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+    padding:7px;gap:2px;place-items:center;
+  }
+  .die.rolling{animation:dieRoll .65s cubic-bezier(.22,.8,.36,1)}
+  @keyframes dieRoll{
+    0%{transform:rotate(0deg) scale(1)}
+    25%{transform:rotate(-20deg) scale(1.1)}
+    55%{transform:rotate(24deg) scale(1.14)}
+    80%{transform:rotate(-10deg) scale(1.05)}
+    100%{transform:rotate(0deg) scale(1)}
+  }
+  .pip{width:8px;height:8px;border-radius:50%;background:#0f172a;opacity:0;transform:scale(.4)}
+  .pip.on{opacity:1;transform:scale(1)}
+
+  .dice-readout{
+    min-width:165px;padding:8px 12px;border-radius:12px;
+    background:#ffffff;color:#0f172a;border:1.5px solid #94a3b8;
+    font-size:13.5px;font-weight:700;text-align:center;
+  }
+
+  .board-scroll{
+    overflow-x:auto;
+    padding-bottom:6px;
+  }
+  .board{
+    min-width:920px;
+    display:grid;
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:8px;
+  }
+
+  /* Casella estil làmina */
+  .tile{
+    border:1.5px solid #cbd5e1;
+    border-radius:10px;
+    background:#ffffff;
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    cursor:pointer;
+    text-align:left;
+    color:#0f172a;
+    min-height:152px;
+    box-shadow:0 2px 6px rgba(15,23,42,.06);
+  }
+  .tile:hover{border-color:#0284c7}
+  .tile.selected{outline:3px solid #0284c7;border-color:#0284c7}
+
+  .tile-head{
+    padding:7px 8px 6px;
+    background:#ffffff;
+    border-bottom:1px solid #e2e8f0;
+  }
+  .tile-top{
+    display:flex;align-items:center;justify-content:space-between;gap:4px;
+    margin-bottom:2px;
+  }
+  .num{font-size:12px;font-weight:900;color:#0f172a}
+  .badge{
+    font-size:8.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;
+    padding:1.5px 5px;border-radius:4px;background:#e2e8f0;color:#334155;
+  }
+  .tile-title{font-size:11.5px;font-weight:800;line-height:1.15;color:#0f172a}
+  .tile-sub{font-size:9.5px;line-height:1.2;color:#64748b;margin-top:2px}
+
+  .tile-track{
+    position:relative;
+    flex:1;
+    min-height:76px;
+    background:linear-gradient(180deg,var(--tile-teal),var(--tile-teal-dark));
+    padding:6px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    align-items:center;
+    overflow:hidden;
+  }
+  .tile.goal .tile-track{
+    background:linear-gradient(180deg,#1e293b,#0f172a);
+  }
+  .chevrons{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:900;
+    color:rgba(255,255,255,.32);
+    letter-spacing:4px;
+    pointer-events:none;
+    user-select:none;
+  }
+  .chevrons.vert{flex-direction:column;letter-spacing:0;line-height:1.05}
+  .tile-art{
+    position:relative;
+    z-index:1;
+    width:52px;height:36px;
+    border-radius:6px;
+    background:rgba(255,255,255,.92);
+    border:1px solid rgba(255,255,255,.7);
+    display:grid;place-items:center;
+    font-size:18px;
+    box-shadow:0 2px 5px rgba(0,0,0,.15);
+  }
+  .tile-footer-row{
+    position:relative;z-index:1;
+    width:100%;
+    display:flex;align-items:center;justify-content:space-between;gap:4px;
+  }
+  .next-tag{
+    font-size:9px;font-weight:800;color:#ffffff;
+    background:rgba(15,23,42,.38);padding:1px 5px;border-radius:4px;
+  }
+  .tokens{display:flex;flex-wrap:wrap;gap:2px}
+  .token{
+    font-size:9.5px;font-weight:900;padding:1px 5px;border-radius:999px;
+    color:#051020;border:1px solid rgba(15,23,42,.25);
+  }
+
+  /* Panell de targeta */
+  .card-modal{
+    margin-top:14px;padding:16px;border-radius:16px;
+    background:#ffffff;border:1.5px solid #cbd5e1;
+    display:grid;gap:12px;
+  }
+  .card-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+  .card-head strong{color:#0f172a;font-size:16px}
+  .card-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .card-badge{
+    font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;
+    background:#e0f2fe;color:#0369a1;border:1px solid #7dd3fc;
+  }
+  .timer-pill{
+    font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;
+    background:#d1fae5;color:#065f46;border:1px solid #34d399;
+  }
+  .timer-pill.done{background:#e0f2fe;color:#0369a1;border-color:#0284c7}
+  .card-prompt{font-size:15.5px;line-height:1.55;color:#0f172a;font-weight:600}
+
+  .timer-bar{
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+    padding:10px 12px;border-radius:12px;
+    background:#f1f5f9;border:1px solid #cbd5e1;
+  }
+  .timer-bar label{font-size:12.5px;color:#0f172a;font-weight:600}
+  .timer-bar input{
+    width:68px;background:#ffffff;color:#0f172a;border:1.5px solid #94a3b8;
+    border-radius:8px;padding:6px 8px;font-size:13px;font-weight:800;
+  }
+
+  details.answer-box{
+    border-radius:12px;background:#f8fafc;
+    border:1.5px solid #94a3b8;overflow:hidden;
+  }
+  details.answer-box summary{
+    list-style:none;cursor:pointer;padding:10px 14px;
+    font-size:13.5px;font-weight:800;color:#0f172a;
+  }
+  details.answer-box summary::-webkit-details-marker{display:none}
+  details.answer-box.locked summary{opacity:.7;cursor:not-allowed;color:#475569}
+  .answer-body{padding:0 14px 13px;font-size:14.5px;line-height:1.5;color:#0f172a}
+
+  .turn-resolver{
+    padding:12px 14px;border-radius:12px;
+    background:#f1f5f9;border:1.5px solid #cbd5e1;
+    display:grid;gap:10px;
+  }
+  .turn-resolver[hidden]{display:none}
+  .turn-status{font-size:13.5px;color:#0f172a;font-weight:600}
+  .steal-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  select{
+    background:#ffffff;color:#0f172a;border:1.5px solid #94a3b8;
+    border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;
+  }
+  .card-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- 1. Caràtula -->
+    <header class="cover">
+      <span class="tag">69° 39′ N · Nadal 2026</span>
+      <h1>Viatge a l'Àrtic</h1>
+      <p class="sub">Tauler en espiral de 36 caselles basat en la làmina de Tromsø, amb 5 targetes per casella i cronòmetre.</p>
+      <div class="step-actions">
+        <button class="btn" id="toggleStoryBtn" type="button">1. Desplega la rondalla</button>
+        <button class="btn ghost" id="toggleBoardBtn" type="button">2. Desplega el tauler</button>
+      </div>
+    </header>
+
+    <!-- 2. Rondalla -->
+    <div class="stage" id="storyStage">
+      <div class="stage-inner">
+        <section class="story-card" aria-label="Rondalla i equips">
+          <section class="box">
+            <h2>La crònica del nord</h2>
+            <p>A finals de desembre, quan el sol s’amaga sota l’horitzó i la nit polar tenyeix la neu de blau elèctric, el cel de Tromsø es desperta amb cortines de llum verda i violeta.</p>
+            <p>Cada casella amaga cinc targetes numerades; el «Guàrdia de l’Aurora» marca el ritme amb el cronòmetre i el mòbil entra en joc com a eina de cursa oberta.</p>
+          </section>
+          <div class="grid-info">
+            <section class="box">
+              <h2>Els equips (parelles)</h2>
+              <table>
+                <thead><tr><th>Equip</th><th>Integrants</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>A</strong></td><td>Àngela i Margarita</td></tr>
+                  <tr><td><strong>B</strong></td><td>Júlita i Jordi</td></tr>
+                  <tr><td><strong>C</strong></td><td>Anna i Marta</td></tr>
+                  <tr><td><strong>D</strong></td><td>Joseph i Albert</td></tr>
+                </tbody>
+              </table>
+            </section>
+            <section class="box">
+              <h2>Normes ràpides</h2>
+              <ul>
+                <li><strong>Encert del torn:</strong> avança els punts del dau.</li>
+                <li><strong>Error o sense resposta:</strong> avança els punts del dau menys 1 (mínim 0).</li>
+                <li><strong>Robatori / encert rival:</strong> el rival avança els punts del dau; això no bloqueja el torn.</li>
+              </ul>
+            </section>
+          </div>
+          <div class="story-footer">
+            <span class="label" style="font-size:13px;color:#dbeafe">Tot a punt per començar la partida.</span>
+            <button class="btn" id="openBoardFromStoryBtn" type="button">Continua cap al tauler →</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- 3. Tauler -->
+    <div class="stage" id="boardStage">
+      <div class="stage-inner">
+        <main class="board-card" aria-label="Tauler interactiu">
+          <div class="sheet-banner">
+            <span>Viatge a l'Àrtic · Nadal 2026</span>
+            <span class!doctype html>
 <html lang="ca">
 <head>
 <meta charset="utf-8">
