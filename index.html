@@ -105,7 +105,7 @@
     align-items:center;justify-content:space-between;
   }
 
-  /* Pas 3: Tauler (més lluminós i clar) */
+  /* Pas 3: Tauler */
   .board-card{
     background:linear-gradient(180deg,rgba(240,249,255,.97),rgba(224,242,254,.96));
     color:#0f172a;
@@ -164,12 +164,18 @@
     background:#ffffff;color:#0c4a6e;border:1.5px solid #7dd3fc;
     font-size:14px;font-weight:700;text-align:center;
   }
+
+  /* Fons només del tauler en turquesa claret */
   .board{
     display:grid;
     grid-template-columns:repeat(6,minmax(0,1fr));
     gap:8px;
+    padding:12px;
+    border-radius:18px;
+    background:linear-gradient(180deg,#cffafe,#a5f3fc);
+    border:1.5px solid #67e8f9;
   }
-  @media(max-width:560px){.board{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}}
+  @media(max-width:560px){.board{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px}}
   .tile{
     position:relative;min-height:78px;border-radius:14px;padding:8px;
     background:#ffffff;border:1.5px solid #bae6fd;
