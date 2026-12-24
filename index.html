@@ -178,6 +178,7 @@
     align-items:center;
     justify-content:space-between;
   }
+  .parking-left{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
   .parking-btn{
     border:1.5px solid #0284c7;
     background:#ffffff;
@@ -196,6 +197,14 @@
     display:inline-grid;place-items:center;
     width:24px;height:24px;border-radius:7px;
     background:#0284c7;color:#ffffff;font-weight:900;font-size:13px;
+  }
+  .parking-arrow{
+    font-size:12.5px;
+    font-weight:800;
+    color:#0369a1;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
   }
 
   /* Contenidor del tauler en espiral (fons turquesa claret) */
@@ -216,7 +225,7 @@
     width:100%;
     height:100%;
     pointer-events:none;
-    z-index:0;
+    z-index:2;
   }
   .board{
     position:relative;
@@ -233,13 +242,13 @@
     box-shadow:0 2px 6px rgba(15,23,42,.08);
   }
   .tile:hover{background:#f0f9ff;border-color:#38bdf8}
-  .tile.selected{outline:3px solid #0284c7;background:#e0f2fe;border-color:#0284c7;z-index:2}
+  .tile.selected{outline:3px solid #0284c7;background:#e0f2fe;border-color:#0284c7;z-index:3}
   .tile.special-aurora{background:#ecfeff;border-color:#06b6d4}
   .tile.special-wind{background:#f5f3ff;border-color:#8b5cf6}
   .tile.goal{background:linear-gradient(135deg,#bbf7d0,#a5f3fc);border-color:#059669}
   .tile-top{display:flex;align-items:center;justify-content:space-between;gap:4px}
   .num{font-size:13px;font-weight:900;color:#0369a1}
-  .dir{font-size:11px;font-weight:800;color:#0284c7;opacity:.8}
+  .dir{font-size:11px;font-weight:800;color:#0284c7;opacity:.85}
   .label{font-size:10px;line-height:1.15;color:#334155;font-weight:600}
   .tokens{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
   .token{font-size:10px;font-weight:900;padding:1.5px 6px;border-radius:999px;color:#051020;border:1px solid rgba(15,23,42,.15)}
@@ -374,10 +383,13 @@
           </div>
 
           <div class="parking-zone" aria-label="Pàrquing de sortida">
-            <button class="parking-btn selected" id="parkingBtn" type="button">
-              <span class="parking-badge">P</span>
-              <span>Sortida (Pàrquing)</span>
-            </button>
+            <div class="parking-left">
+              <button class="parking-btn selected" id="parkingBtn" type="button">
+                <span class="parking-badge">P</span>
+                <span>Sortida (Pàrquing)</span>
+              </button>
+              <span class="parking-arrow">➔ Entra a la casella 1 (espiral horària → 36)</span>
+            </div>
             <div class="tokens" id="parkingTokens"></div>
           </div>
 
@@ -718,15 +730,34 @@
     const cellW = (w - gap * (SIZE - 1)) / SIZE;
     const cellH = (h - gap * (SIZE - 1)) / SIZE;
 
-    const pts = [];
+    const centers = [];
     for (let n = 1; n <= TOTAL; n++) {
       const { r, c } = SPIRAL_COORDS[n];
-      const x = c * (cellW + gap) + cellW / 2;
-      const y = r * (cellH + gap) + cellH / 2;
-      pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+      centers.push({
+        x: c * (cellW + gap) + cellW / 2,
+        y: r * (cellH + gap) + cellH / 2
+      });
     }
+
+    const pts = centers.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+    const arrowSteps = [1, 4, 8, 12, 16, 20, 24, 28, 32, 35];
+    const arrows = arrowSteps.map(n => {
+      const a = centers[n - 1];
+      const b = centers[n];
+      const angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+      const mx = (a.x + b.x) / 2;
+      const my = (a.y + b.y) / 2;
+      return `
+        <g transform="translate(${mx.toFixed(1)},${my.toFixed(1)}) rotate(${angle.toFixed(1)})">
+          <circle r="10" fill="#ffffff" stroke="#0284c7" stroke-width="2" />
+          <path d="M -4 -4 L 5 0 L -4 4 Z" fill="#0284c7" />
+        </g>
+      `;
+    }).join("");
+
     spiralSvg.innerHTML = `
-      <polyline points="${pts.join(" ")}" fill="none" stroke="#0284c7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".45" />
+      <polyline points="${pts}" fill="none" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity=".55" />
+      ${arrows}
     `;
   }
 
