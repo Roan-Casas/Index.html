@@ -55,6 +55,7 @@
     cursor:pointer;color:#051020;
     background:linear-gradient(90deg,var(--aurora-a),var(--aurora-b));
   }
+  .btn:disabled{opacity:.55;cursor:not-allowed}
   .btn.ghost{
     background:transparent;color:var(--muted);
     border:1px solid var(--line);font-weight:700;
@@ -117,9 +118,31 @@
   }
   .team-btn.active{outline:2px solid var(--aurora-a);background:rgba(103,232,249,.14)}
   .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
-  .dice-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .dice-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+  /* Dau digital */
+  .die{
+    width:58px;height:58px;border-radius:16px;
+    background:linear-gradient(145deg,#f8fafc,#cbd5e1);
+    color:#051020;border:2px solid rgba(103,232,249,.75);
+    box-shadow:0 10px 24px rgba(0,0,0,.4), inset 0 2px 3px rgba(255,255,255,.85);
+    display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);
+    padding:9px;gap:3px;place-items:center;
+    transition:transform .16s ease;
+  }
+  .die.rolling{animation:dieRoll .65s cubic-bezier(.22,.8,.36,1)}
+  @keyframes dieRoll{
+    0%{transform:rotate(0deg) scale(1)}
+    25%{transform:rotate(-22deg) scale(1.12)}
+    55%{transform:rotate(26deg) scale(1.16)}
+    80%{transform:rotate(-12deg) scale(1.06)}
+    100%{transform:rotate(0deg) scale(1)}
+  }
+  .pip{width:9px;height:9px;border-radius:50%;background:#051020;opacity:0;transform:scale(.4);transition:opacity .12s,transform .12s}
+  .pip.on{opacity:1;transform:scale(1)}
+
   .dice-readout{
-    min-width:165px;padding:9px 13px;border-radius:14px;
+    min-width:170px;padding:9px 13px;border-radius:14px;
     background:var(--card);border:1px solid var(--line);font-size:14px;text-align:center;
   }
   .board{
@@ -260,6 +283,11 @@
           <div class="controls">
             <div class="teams" id="teamsBar"></div>
             <div class="dice-bar">
+              <div class="die" id="dieFace" aria-label="Dau digital" role="img">
+                <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+                <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+                <span class="pip"></span><span class="pip"></span><span class="pip"></span>
+              </div>
               <button class="btn square" id="rollBtn" type="button">Llança el dau</button>
               <div class="dice-readout" id="diceOut">Dau: —</div>
               <button class="btn square ghost" id="resetBtn" type="button">Reinicia</button>
@@ -371,6 +399,15 @@
     ]
   ];
 
+  const PIP_MAP = {
+    1: [4],
+    2: [0, 8],
+    3: [0, 4, 8],
+    4: [0, 2, 6, 8],
+    5: [0, 2, 4, 6, 8],
+    6: [0, 2, 3, 5, 6, 8]
+  };
+
   const cardCursor = {};
   for (let n = 1; n <= TOTAL; n++) cardCursor[n] = 0;
 
@@ -379,6 +416,7 @@
   let active = 0;
   let selectedTile = 1;
   let pendingRoll = null;
+  let isRolling = false;
 
   let timerInterval = null;
   let remainingSeconds = 20;
@@ -390,6 +428,9 @@
   const toggleBoardBtn = document.getElementById("toggleBoardBtn");
   const boardEl = document.getElementById("board");
   const teamsBar = document.getElementById("teamsBar");
+  const dieFace = document.getElementById("dieFace");
+  const pips = Array.from(dieFace.querySelectorAll(".pip"));
+  const rollBtn = document.getElementById("rollBtn");
   const diceOut = document.getElementById("diceOut");
   const cardTitle = document.getElementById("cardTitle");
   const cardCounter = document.getElementById("cardCounter");
@@ -406,6 +447,11 @@
   const turnStatus = document.getElementById("turnStatus");
   const stealTeamSelect = document.getElementById("stealTeamSelect");
   const stealBtn = document.getElementById("stealBtn");
+
+  function setDieValue(val) {
+    const activePips = PIP_MAP[val] || [];
+    pips.forEach((pip, idx) => pip.classList.toggle("on", activePips.includes(idx)));
+  }
 
   function getConfiguredSeconds() {
     const v = Number(secondsInput.value);
@@ -569,6 +615,7 @@
       btn.className = "team-btn" + (i === active ? " active" : "");
       btn.innerHTML = `<span class="dot" style="background:${t.color}"></span>${t.name} (c.${t.pos})`;
       btn.onclick = () => {
+        if (isRolling) return;
         active = i;
         selectedTile = t.pos;
         renderTeams();
@@ -598,6 +645,7 @@
         <div class="tokens">${here.map(t => `<span class="token" style="background:${t.color}">${t.id}</span>`).join("")}</div>
       `;
       tile.onclick = () => {
+        if (isRolling) return;
         selectedTile = n;
         renderBoard();
         renderCard(n);
@@ -606,20 +654,46 @@
     }
   }
 
-  document.getElementById("rollBtn").onclick = () => {
-    const roll = Math.floor(Math.random() * 6) + 1;
+  rollBtn.onclick = () => {
+    if (isRolling) return;
+    isRolling = true;
+    rollBtn.disabled = true;
+    pendingRoll = null;
+    syncResolver();
+
     const team = TEAMS[active];
     const startPos = team.pos;
-    const targetPos = Math.min(TOTAL, startPos + roll);
-    const missPos = Math.min(startPos, Math.max(1, targetPos - 1));
+    const finalRoll = Math.floor(Math.random() * 6) + 1;
+    let ticks = 0;
 
-    pendingRoll = { teamIndex: active, startPos, roll, targetPos, missPos, stolenBy: null };
-    selectedTile = targetPos;
-    diceOut.textContent = `${team.name}: dau ${roll} (obj. c.${targetPos})`;
+    dieFace.classList.remove("rolling");
+    void dieFace.offsetWidth;
+    dieFace.classList.add("rolling");
+    diceOut.textContent = `${team.name}: rodolant…`;
 
-    syncResolver();
-    renderBoard();
-    renderCard(targetPos, `${team.name} · dau ${roll}`, true);
+    const rollTimer = setInterval(() => {
+      ticks += 1;
+      const preview = (ticks % 6) + 1;
+      setDieValue(preview);
+      if (ticks >= 8) {
+        clearInterval(rollTimer);
+        setDieValue(finalRoll);
+        dieFace.classList.remove("rolling");
+
+        const targetPos = Math.min(TOTAL, startPos + finalRoll);
+        const missPos = Math.min(startPos, Math.max(1, targetPos - 1));
+
+        pendingRoll = { teamIndex: active, startPos, roll: finalRoll, targetPos, missPos, stolenBy: null };
+        selectedTile = targetPos;
+        diceOut.textContent = `${team.name}: dau ${finalRoll} (obj. c.${targetPos})`;
+
+        isRolling = false;
+        rollBtn.disabled = false;
+        syncResolver();
+        renderBoard();
+        renderCard(targetPos, `${team.name} · dau ${finalRoll}`, true);
+      }
+    }, 80);
   };
 
   stealBtn.onclick = () => {
@@ -690,11 +764,13 @@
   };
 
   document.getElementById("resetBtn").onclick = () => {
+    if (isRolling) return;
     TEAMS.forEach(t => { t.pos = 1; });
     for (let n = 1; n <= TOTAL; n++) cardCursor[n] = 0;
     active = 0;
     selectedTile = 1;
     pendingRoll = null;
+    setDieValue(1);
     diceOut.textContent = "Dau: —";
     syncResolver();
     renderTeams();
@@ -702,6 +778,7 @@
     renderCard(1, "", false);
   };
 
+  setDieValue(1);
   syncStages();
   syncResolver();
   renderTeams();
