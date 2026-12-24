@@ -427,7 +427,7 @@
               <h2>Normes de puntuació</h2>
               <ul>
                 <li><strong>Encert del torn:</strong> avança els punts del dau; els altres queden igual.</li>
-                <li><strong>Error del torn:</strong> retrocedeix 1 posició respecte la tirada (mínim 0).</li>
+                <li><strong>Error del torn:</strong> avança <code>dau - 1</code> (mínim 0).</li>
                 <li><strong>Encert rival (quan falla el torn):</strong> el rival que l’ha encertada avança la puntuació sencera (<code>+dau</code>); els altres dos equips queden igual.</li>
               </ul>
             </section>
@@ -806,8 +806,8 @@
       lines.push(`<strong>${activeTeam.name}</strong> ha encertat (${OPT_LETTERS[item.correct]}) i avança <strong>+${roll}</strong> → ${posLabel(activeTeam.pos)}. Els altres equips queden igual.`);
     } else {
       const penaltyMove = Math.max(0, roll - 1);
-      activeTeam.pos = Math.max(0, activeTeam.pos - 1);
-      lines.push(`<strong>${activeTeam.name}</strong> ha fallat (ha triat ${OPT_LETTERS[picks[active]]}, correcta ${OPT_LETTERS[item.correct]}): retrocedeix <strong>1</strong> posició respecte la tirada (teòricament ${penaltyMove} en lloc de ${roll}) → ${posLabel(activeTeam.pos)}.`);
+      activeTeam.pos = Math.min(TOTAL, activeTeam.pos + penaltyMove);
+      lines.push(`<strong>${activeTeam.name}</strong> ha fallat (ha triat ${OPT_LETTERS[picks[active]]}, correcta ${OPT_LETTERS[item.correct]}): avança <strong>+${penaltyMove}</strong> (dau ${roll} − 1) → ${posLabel(activeTeam.pos)}.`);
 
       const rivalWinners = TEAMS.filter((_, i) => i !== active && picks[i] === item.correct);
       if (rivalWinners.length) {
