@@ -469,7 +469,7 @@
                 <span>✈️</span>
                 <span>Embarcament · 30 de desembre</span>
               </button>
-              <span class="embark-note">Sense número · Sortida cap a #1 → #36 (6 de gener)</span>
+              <span class="embark-note">Sense número · Sortida cap a #1 → #36 · 6 de gener</span>
             </div>
             <div class="tokens" id="embarkTokens"></div>
           </div>
@@ -676,7 +676,20 @@
   function posLabel(pos) {
     if (pos === 0) return "Embarcament · 30 de desembre";
     if (pos === TOTAL) return "#36 · 6 de gener";
-    return `#${pos}`; }  function setDieValue(val) { const activePips = PIP_MAP[val] \vert{}\vert{} []; pips.forEach((pip, idx) => pip.classList.toggle("on", activePips.includes(idx))); }  function stopTimer() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } }  function syncTimerBadge() { timerBadge.textContent = `Temps: ${remainingSeconds} s`;
+    return `#${pos}`;
+  }
+
+  function setDieValue(val) {
+    const activePips = PIP_MAP[val] || [];
+    pips.forEach((pip, idx) => pip.classList.toggle("on", activePips.includes(idx)));
+  }
+
+  function stopTimer() {
+    if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  }
+
+  function syncTimerBadge() {
+    timerBadge.textContent = `Temps: ${remainingSeconds} s`;
     timerBadge.classList.toggle("warn", remainingSeconds > 0 && remainingSeconds <= 10);
     timerBadge.classList.toggle("done", remainingSeconds === 0);
   }
@@ -722,7 +735,9 @@
   function renderQuestionPanel() {
     const { item, cardIdx } = getQuestionForTile(selectedTile);
     const info = selectedTile === 0 ? { title: "Embarcament · 30 de desembre" } : TILES[selectedTile];
-    cardTitle.textContent = `${selectedTile === 0 ? "Embarcament · 30 de desembre" : `#${selectedTile} · ${info.title}`}` + (currentRoll !== null ? ` · Torn: ${TEAMS[active].name} (dau ${currentRoll})` : ""); cardCounter.textContent = `Targeta ${cardIdx} / 5`;
+    cardTitle.textContent = `${selectedTile === 0 ? "Embarcament · 30 de desembre" : `#${selectedTile} · ${info.title}`}` +
+      (currentRoll !== null ? ` · Torn: ${TEAMS[active].name} (dau ${currentRoll})` : "");
+    cardCounter.textContent = `Targeta ${cardIdx} / 5`;
     cardPrompt.textContent = item.q;
 
     optionsGrid.innerHTML = "";
@@ -748,7 +763,7 @@
       const roleTxt = rank === 0 ? "Torn actual" : "Rival";
       const label = document.createElement("span");
       label.className = "picker-team";
-      label.textContent = `${team.name} (${roleTxt}):${picks[teamIdx] !== null ? OPT_LETTERS[picks[teamIdx]] : "—"}`;
+      label.textContent = `${team.name} (${roleTxt}): ${picks[teamIdx] !== null ? OPT_LETTERS[picks[teamIdx]] : "—"}`;
 
       const btns = document.createElement("div");
       btns.className = "choice-btns";
@@ -790,11 +805,11 @@
 
     if (activeCorrect) {
       activeTeam.pos = Math.min(TOTAL, activeTeam.pos + roll);
-      lines.push(`<strong>${activeTeam.name}</strong> ha encertat (${OPT_LETTERS[item.correct]}) i avança <strong>+${roll}</strong> →${posLabel(activeTeam.pos)}. Els altres equips queden igual.`);
+      lines.push(`<strong>${activeTeam.name}</strong> ha encertat (${OPT_LETTERS[item.correct]}) i avança <strong>+${roll}</strong> → ${posLabel(activeTeam.pos)}. Els altres equips queden igual.`);
     } else {
       const penaltyMove = Math.max(0, roll - 1);
       activeTeam.pos = Math.min(TOTAL, activeTeam.pos + penaltyMove);
-      lines.push(`<strong>${activeTeam.name}</strong> ha fallat (ha triat${OPT_LETTERS[picks[active]]}, correcta ${OPT_LETTERS[item.correct]}): avança <strong>+${penaltyMove}</strong> (dau ${roll} − 1) →${posLabel(activeTeam.pos)}.`);
+      lines.push(`<strong>${activeTeam.name}</strong> ha fallat (ha triat ${OPT_LETTERS[picks[active]]}, correcta ${OPT_LETTERS[item.correct]}): avança <strong>+${penaltyMove}</strong> (dau ${roll} − 1) → ${posLabel(activeTeam.pos)}.`);
 
       const rivalWinners = TEAMS.filter((_, i) => i !== active && picks[i] === item.correct);
       if (rivalWinners.length) {
@@ -892,4 +907,78 @@
 
         tile.innerHTML = `
           <div class="tile-head">
-            <div class="tile-top"><span class="num">#${
+            <div class="tile-top"><span class="num">#${n}</span><span class="badge">${info.cat}</span></div>
+            <div class="tile-title">${info.title}</div>
+            <div class="tile-sub">${info.sub}</div>
+          </div>
+          <div class="tile-track">
+            ${chevronMarkup(dir)}
+            <div class="tile-art">${info.icon}</div>
+            <div class="tile-footer-row">
+              <span class="next-tag">${nextLabel}</span>
+              <div class="tokens">${here.map(t => `<span class="token" style="background:${t.color}">${t.id}</span>`).join("")}</div>
+            </div>
+          </div>
+        `;
+        tile.onclick = () => {
+          if (isRolling) return;
+          selectedTile = n; currentRoll = null;
+          renderBoard(); resetRoundSelections(false);
+        };
+        boardEl.appendChild(tile);
+      }
+    }
+  }
+
+  rollBtn.onclick = () => {
+    if (isRolling) return;
+    isRolling = true; rollBtn.disabled = true;
+    const team = TEAMS[active];
+    const finalRoll = Math.floor(Math.random() * 6) + 1;
+    let ticks = 0;
+    dieFace.classList.remove("rolling"); void dieFace.offsetWidth; dieFace.classList.add("rolling");
+    diceOut.textContent = `${team.name}: rodolant…`;
+
+    const rollTimer = setInterval(() => {
+      ticks += 1;
+      setDieValue((ticks % 6) + 1);
+      if (ticks >= 8) {
+        clearInterval(rollTimer);
+        setDieValue(finalRoll); dieFace.classList.remove("rolling");
+        currentRoll = finalRoll;
+        selectedTile = Math.max(1, Math.min(TOTAL, team.pos === 0 ? 1 : team.pos));
+        diceOut.textContent = `${team.name}: dau ${finalRoll}`;
+        isRolling = false; rollBtn.disabled = false;
+        renderBoard();
+        resetRoundSelections(true);
+      }
+    }, 80);
+  };
+
+  document.getElementById("nextCardBtn").onclick = () => {
+    cardCursor[selectedTile] = (cardCursor[selectedTile] + 1) % 5;
+    resetRoundSelections(true);
+  };
+
+  document.getElementById("moveHereBtn").onclick = () => {
+    const team = TEAMS[active];
+    team.pos = selectedTile;
+    renderTeams(); renderBoard(); renderQuestionPanel();
+  };
+
+  document.getElementById("resetBtn").onclick = () => {
+    if (isRolling) return;
+    stopTimer();
+    TEAMS.forEach(t => { t.pos = 0; });
+    for (let n = 0; n <= TOTAL; n++) cardCursor[n] = 0;
+    active = 0; selectedTile = 0; currentRoll = null;
+    remainingSeconds = 30; syncTimerBadge();
+    setDieValue(1); diceOut.textContent = "Dau: —";
+    renderTeams(); renderBoard(); resetRoundSelections(false);
+  };
+
+  setDieValue(1); syncTimerBadge(); syncStages(); renderTeams(); renderBoard(); resetRoundSelections(false);
+})();
+</script>
+</body>
+</html>
