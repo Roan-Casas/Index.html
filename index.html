@@ -198,7 +198,7 @@
     background:#0284c7;color:#ffffff;font-weight:900;font-size:13px;
   }
 
-  /* Fons només del tauler en turquesa claret */
+  /* Fons només del tauler en turquesa claret + espiral 6x6 */
   .board{
     display:grid;
     grid-template-columns:repeat(6,minmax(0,1fr));
@@ -208,22 +208,24 @@
     background:linear-gradient(180deg,#cffafe,#a5f3fc);
     border:1.5px solid #67e8f9;
   }
-  @media(max-width:560px){.board{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px}}
+  @media(max-width:560px){.board{gap:5px;padding:8px}}
   .tile{
-    position:relative;min-height:78px;border-radius:14px;padding:8px;
+    position:relative;min-height:82px;border-radius:14px;padding:7px;
     background:#ffffff;border:1.5px solid #bae6fd;
     display:flex;flex-direction:column;justify-content:space-between;
     cursor:pointer;text-align:left;color:#0f172a;
     box-shadow:0 2px 6px rgba(15,23,42,.05);
   }
+  @media(max-width:560px){.tile{min-height:68px;padding:5px;border-radius:11px}}
   .tile:hover{background:#f0f9ff;border-color:#38bdf8}
-  .tile.selected{outline:3px solid #0284c7;background:#e0f2fe;border-color:#0284c7}
+  .tile.selected{outline:3px solid #0284c7;background:#e0f2fe;border-color:#0284c7;z-index:1}
   .tile.special-aurora{background:#ecfeff;border-color:#06b6d4;box-shadow:inset 0 0 0 1px rgba(6,182,212,.25)}
   .tile.special-wind{background:#f5f3ff;border-color:#8b5cf6}
   .tile.goal{background:linear-gradient(135deg,#bbf7d0,#a5f3fc);border-color:#059669}
   .num{font-size:13px;font-weight:900;color:#0369a1}
-  .label{font-size:10.5px;line-height:1.25;color:#334155;font-weight:600}
-  .tokens{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+  .label{font-size:9.5px;line-height:1.15;color:#334155;font-weight:600}
+  @media(max-width:560px){.label{font-size:8px}}
+  .tokens{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
   .token{font-size:10px;font-weight:900;padding:1.5px 6px;border-radius:999px;color:#051020;border:1px solid rgba(15,23,42,.15)}
 
   .card-modal{
@@ -291,7 +293,7 @@
     <header class="cover">
       <span class="tag">69° 39′ N · Nadal a Tromsø</span>
       <h1>Les Aurores de Tromsø</h1>
-      <p class="sub">Pàrquing de sortida, 36 caselles numerades (1–36), 5 targetes per casella i el cel polar com a premi.</p>
+      <p class="sub">Pàrquing de sortida, espiral de 36 caselles numerades (1–36), 5 targetes per casella i el cel polar com a premi.</p>
       <div class="step-actions">
         <button class="btn" id="toggleStoryBtn" type="button">1. Desplega la rondalla</button>
         <button class="btn ghost" id="toggleBoardBtn" type="button">2. Desplega el tauler</button>
@@ -363,7 +365,7 @@
             <div class="tokens" id="parkingTokens"></div>
           </div>
 
-          <div class="board" id="board" aria-label="Tauler de 36 caselles"></div>
+          <div class="board" id="board" aria-label="Tauler en espiral de 36 caselles"></div>
 
           <div class="card-modal" id="cardInfo">
             <div class="card-head">
@@ -413,7 +415,8 @@
 
 <script>
 (() => {
-  const TOTAL = 36;
+  const SIZE = 6;
+  const TOTAL = SIZE * SIZE;
   const TEAMS = [
     { id: "A", name: "Equip A", color: "#67e8f9", pos: 0 },
     { id: "B", name: "Equip B", color: "#34d399", pos: 0 },
@@ -421,13 +424,36 @@
     { id: "D", name: "Equip D", color: "#f472b6", pos: 0 }
   ];
   const SPECIALS = {
-    6: { label: "Aurora verda · +1", delta: 1 },
-    12: { label: "Vent del fiord · -1", delta: -1 },
-    18: { label: "Mirador de Tromsø", delta: 0 },
-    24: { label: "Tempesta de neu · -2", delta: -2 },
-    30: { label: "Corona boreal · +2", delta: 2 },
-    36: { label: "Cel de l'Aurora · Meta", delta: 0 }
+    6: { label: "Aurora · +1", delta: 1 },
+    12: { label: "Vent · -1", delta: -1 },
+    18: { label: "Mirador", delta: 0 },
+    24: { label: "Tempesta · -2", delta: -2 },
+    30: { label: "Corona · +2", delta: 2 },
+    36: { label: "Meta", delta: 0 }
   };
+
+  function buildSpiralOrder(size) {
+    const grid = Array.from({ length: size }, () => Array(size).fill(0));
+    let top = 0, bottom = size - 1, left = 0, right = size - 1;
+    let num = 1;
+    while (top <= bottom && left <= right) {
+      for (let c = left; c <= right; c++) grid[top][c] = num++;
+      top++;
+      for (let r = top; r <= bottom; r++) grid[r][right] = num++;
+      right--;
+      if (top <= bottom) {
+        for (let c = right; c >= left; c--) grid[bottom][c] = num++;
+        bottom--;
+      }
+      if (left <= right) {
+        for (let r = bottom; r >= top; r--) grid[r][left] = num++;
+        left++;
+      }
+    }
+    return grid.flat();
+  }
+
+  const SPIRAL_CELLS = buildSpiralOrder(SIZE);
 
   const BANK = [
     [
@@ -482,7 +508,7 @@
   let storyOpen = false;
   let boardOpen = false;
   let active = 0;
-  let selectedTile = 0; // 0 = pàrquing de sortida, 1..36 = caselles numerades
+  let selectedTile = 0;
   let pendingRoll = null;
   let isRolling = false;
 
@@ -726,7 +752,7 @@
   function renderBoard() {
     renderParking();
     boardEl.innerHTML = "";
-    for (let n = 1; n <= TOTAL; n++) {
+    for (const n of SPIRAL_CELLS) {
       const tile = document.createElement("button");
       tile.type = "button";
       tile.className = "tile";
