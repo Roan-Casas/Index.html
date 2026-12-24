@@ -51,7 +51,7 @@
     margin-bottom:10px;
   }
   h1{font-size:clamp(28px,6.5vw,44px);line-height:1.06;font-weight:900;margin-bottom:10px}
-  .sub{color:var(--muted);font-size:15px;line-height:1.5;max-width:580px;margin:0 auto 18px}
+  .sub{color:var(--muted);font-size:15px;line-height:1.5;max-width:620px;margin:0 auto 18px}
   .step-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 
   .btn{
@@ -172,12 +172,12 @@
   .pip.on{opacity:1;transform:scale(1)}
 
   .dice-readout{
-    min-width:165px;padding:8px 12px;border-radius:12px;
+    min-width:175px;padding:8px 12px;border-radius:12px;
     background:#ffffff;color:#0f172a;border:1.5px solid #94a3b8;
     font-size:13.5px;font-weight:700;text-align:center;
   }
 
-  /* Casella Embarcament (sense número, fora de la numeració 1..36) */
+  /* Casella Embarcament */
   .embark-bar{
     margin-bottom:10px;
     padding:10px 14px;
@@ -206,10 +206,7 @@
   .embark-btn.selected{outline:3px solid #0284c7;background:#f0f9ff}
   .embark-note{font-size:12.5px;font-weight:700;color:#0369a1}
 
-  .board-scroll{
-    overflow-x:auto;
-    padding-bottom:6px;
-  }
+  .board-scroll{overflow-x:auto;padding-bottom:6px}
   .board{
     min-width:920px;
     display:grid;
@@ -263,36 +260,20 @@
     align-items:center;
     overflow:hidden;
   }
-  .tile.goal .tile-track{
-    background:linear-gradient(180deg,#1e293b,#0f172a);
-  }
+  .tile.goal .tile-track{background:linear-gradient(180deg,#1e293b,#0f172a)}
   .chevrons{
-    position:absolute;
-    inset:0;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-weight:900;
-    color:rgba(255,255,255,.32);
-    letter-spacing:4px;
-    pointer-events:none;
-    user-select:none;
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-weight:900;color:rgba(255,255,255,.32);letter-spacing:4px;
+    pointer-events:none;user-select:none;
   }
   .chevrons.vert{flex-direction:column;letter-spacing:0;line-height:1.05}
   .tile-art{
-    position:relative;
-    z-index:1;
-    width:52px;height:36px;
-    border-radius:6px;
-    background:rgba(255,255,255,.92);
-    border:1px solid rgba(255,255,255,.7);
-    display:grid;place-items:center;
-    font-size:18px;
-    box-shadow:0 2px 5px rgba(0,0,0,.15);
+    position:relative;z-index:1;width:52px;height:36px;border-radius:6px;
+    background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.7);
+    display:grid;place-items:center;font-size:18px;box-shadow:0 2px 5px rgba(0,0,0,.15);
   }
   .tile-footer-row{
-    position:relative;z-index:1;
-    width:100%;
+    position:relative;z-index:1;width:100%;
     display:flex;align-items:center;justify-content:space-between;gap:4px;
   }
   .next-tag{
@@ -305,7 +286,7 @@
     color:#051020;border:1px solid rgba(15,23,42,.25);
   }
 
-  /* Panell de targeta */
+  /* Panell de targeta i votació d'equips */
   .card-modal{
     margin-top:14px;padding:16px;border-radius:16px;
     background:#ffffff;border:1.5px solid #cbd5e1;
@@ -322,8 +303,72 @@
     font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;
     background:#d1fae5;color:#065f46;border:1px solid #34d399;
   }
+  .timer-pill.warn{background:#fef3c7;color:#92400e;border-color:#f59e0b}
   .timer-pill.done{background:#e0f2fe;color:#0369a1;border-color:#0284c7}
   .card-prompt{font-size:15.5px;line-height:1.55;color:#0f172a;font-weight:600}
+
+  .options-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:8px;
+  }
+  .option-card{
+    border:1.5px solid #cbd5e1;
+    border-radius:12px;
+    padding:10px 12px;
+    background:#f8fafc;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .option-card.correct{
+    background:#dcfce7;
+    border-color:#16a34a;
+  }
+  .option-label{font-size:13.5px;font-weight:700;color:#0f172a}
+  .option-picks{display:flex;flex-wrap:wrap;gap:4px;min-height:18px}
+
+  .picker-panel{
+    border:1.5px solid #bae6fd;
+    background:#f0f9ff;
+    border-radius:14px;
+    padding:12px 14px;
+    display:grid;
+    gap:10px;
+  }
+  .picker-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .picker-team{font-size:13.5px;font-weight:800;color:#0c4a6e}
+  .choice-btns{display:flex;flex-wrap:wrap;gap:6px}
+  .choice-btn{
+    border:1.5px solid #0284c7;
+    background:#ffffff;
+    color:#0c4a6e;
+    border-radius:10px;
+    padding:6px 12px;
+    font-size:12.5px;
+    font-weight:800;
+    cursor:pointer;
+  }
+  .choice-btn.picked{background:#0284c7;color:#ffffff}
+  .choice-btn:disabled{opacity:.38;cursor:not-allowed;background:#e2e8f0;color:#64748b;border-color:#cbd5e1}
+
+  .result-box{
+    border-radius:12px;
+    padding:12px 14px;
+    background:#ecfeff;
+    border:1.5px solid #0284c7;
+    display:grid;
+    gap:6px;
+    font-size:13.5px;
+    color:#0f172a;
+  }
+  .result-box[hidden]{display:none}
 
   .timer-bar{
     display:flex;flex-wrap:wrap;gap:8px;align-items:center;
@@ -336,30 +381,6 @@
     border-radius:8px;padding:6px 8px;font-size:13px;font-weight:800;
   }
 
-  details.answer-box{
-    border-radius:12px;background:#f8fafc;
-    border:1.5px solid #94a3b8;overflow:hidden;
-  }
-  details.answer-box summary{
-    list-style:none;cursor:pointer;padding:10px 14px;
-    font-size:13.5px;font-weight:800;color:#0f172a;
-  }
-  details.answer-box summary::-webkit-details-marker{display:none}
-  details.answer-box.locked summary{opacity:.7;cursor:not-allowed;color:#475569}
-  .answer-body{padding:0 14px 13px;font-size:14.5px;line-height:1.5;color:#0f172a}
-
-  .turn-resolver{
-    padding:12px 14px;border-radius:12px;
-    background:#f1f5f9;border:1.5px solid #cbd5e1;
-    display:grid;gap:10px;
-  }
-  .turn-resolver[hidden]{display:none}
-  .turn-status{font-size:13.5px;color:#0f172a;font-weight:600}
-  .steal-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-  select{
-    background:#ffffff;color:#0f172a;border:1.5px solid #94a3b8;
-    border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;
-  }
   .card-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 </style>
 </head>
@@ -369,7 +390,7 @@
     <header class="cover">
       <span class="tag">69° 39′ N · Nadal 2026</span>
       <h1>Viatge a l'Àrtic</h1>
-      <p class="sub">Embarcament sense número, 36 caselles numerades (1–36) en espiral, 5 targetes per casella i cronòmetre.</p>
+      <p class="sub">Embarcament sense número, 36 caselles en espiral, preguntes de 4 opcions sense repetir i puntuació automàtica.</p>
       <div class="step-actions">
         <button class="btn" id="toggleStoryBtn" type="button">1. Desplega la rondalla</button>
         <button class="btn ghost" id="toggleBoardBtn" type="button">2. Desplega el tauler</button>
@@ -383,7 +404,7 @@
           <section class="box">
             <h2>La crònica del nord</h2>
             <p>A finals de desembre, quan el sol s’amaga sota l’horitzó i la nit polar tenyeix la neu de blau elèctric, el cel de Tromsø es desperta amb cortines de llum verda i violeta.</p>
-            <p>Cada casella amaga cinc targetes numerades; el «Guàrdia de l’Aurora» marca el ritme amb el cronòmetre i el mòbil entra en joc com a eina de cursa oberta.</p>
+            <p>A cada tirada, l’equip del torn tria una de les 4 respostes i els altres 3 equips n’escullen una diferent (sense repetir entre ells) en 30 segons.</p>
           </section>
           <div class="grid-info">
             <section class="box">
@@ -399,11 +420,11 @@
               </table>
             </section>
             <section class="box">
-              <h2>Normes ràpides</h2>
+              <h2>Normes de puntuació</h2>
               <ul>
-                <li><strong>Encert del torn:</strong> avança els punts del dau.</li>
-                <li><strong>Error o sense resposta:</strong> avança els punts del dau menys 1 (mínim 0).</li>
-                <li><strong>Robatori / encert rival:</strong> el rival avança els punts del dau; això no bloqueja el torn.</li>
+                <li><strong>Encert del torn:</strong> avança els punts del dau; els altres queden igual.</li>
+                <li><strong>Error del torn:</strong> avança <code>dau - 1</code> (mínim 0).</li>
+                <li><strong>Encert rival (quan falla el torn):</strong> el rival que l’ha encertada avança la puntuació sencera (<code>+dau</code>); els altres dos queden igual.</li>
               </ul>
             </section>
           </div>
@@ -458,35 +479,29 @@
               <strong id="cardTitle">Embarcament</strong>
               <div class="card-meta">
                 <span class="card-badge" id="cardCounter">Targeta 1 / 5</span>
-                <span class="timer-pill" id="timerBadge">Temps: 20 s</span>
+                <span class="timer-pill" id="timerBadge">Temps: 30 s</span>
               </div>
             </div>
-            <p class="card-prompt" id="cardPrompt">Toca qualsevol casella (#1–#36) o llança el dau per entrar al recorregut.</p>
+            <p class="card-prompt" id="cardPrompt">Toca qualsevol casella (#1–#36) o llança el dau per començar el torn.</p>
+
+            <div class="options-grid" id="optionsGrid"></div>
+
+            <div class="picker-panel" id="pickerPanel">
+              <div class="picker-row">
+                <span class="picker-team" id="pickerSummary">Selecció de respostes (cap equip pot repetir opció):</span>
+                <button class="btn square ghost" id="clearPicksBtn" type="button">Neteja seleccions</button>
+              </div>
+              <div id="pickerRows" style="display:grid;gap:8px"></div>
+            </div>
 
             <div class="timer-bar">
-              <label for="secondsInput">Segons per contestar:</label>
-              <input id="secondsInput" type="number" min="5" max="180" value="20">
-              <button class="btn square" id="startTimerBtn" type="button">Inicia compte enrere</button>
-              <button class="btn square ghost" id="unlockAnswerBtn" type="button">Mostra resposta ara</button>
+              <label for="secondsInput">Segons per triar:</label>
+              <input id="secondsInput" type="number" min="10" max="180" value="30">
+              <button class="btn square" id="startTimerBtn" type="button">Inicia 30 s</button>
+              <button class="btn square" id="revealBtn" type="button" disabled>Desvetlla i puntua</button>
             </div>
 
-            <details class="answer-box locked" id="answerBox">
-              <summary id="answerSummary">Resposta bloquejada (espera el temps)</summary>
-              <div class="answer-body" id="answerBody">—</div>
-            </details>
-
-            <div class="turn-resolver" id="turnResolver" hidden>
-              <div class="turn-status" id="turnStatus"></div>
-              <div class="card-actions">
-                <button class="btn square" id="hitBtn" type="button">Ha encertat (+dau)</button>
-                <button class="btn square ghost" id="missBtn" type="button">Falla / no respon (+dau - 1)</button>
-              </div>
-              <div class="steal-row">
-                <label for="stealTeamSelect" class="turn-status">Robatori (bonifica el rival sense bloquejar el torn):</label>
-                <select id="stealTeamSelect"></select>
-                <button class="btn square ghost" id="stealBtn" type="button">Dóna els punts al rival</button>
-              </div>
-            </div>
+            <div class="result-box" id="resultBox" hidden></div>
 
             <div class="card-actions">
               <button class="btn square" id="nextCardBtn" type="button">Següent targeta (rota)</button>
@@ -513,37 +528,37 @@
     1:  { title: "Latitud 69°N", cat: "AULA", sub: "Pregunta sobre Tromsø", icon: "🧭" },
     2:  { title: "Dibuix ràpid", cat: "PICTIONARY", sub: "Dibuixa un ren en 45 s", icon: "✏️" },
     3:  { title: "Gel relliscós", cat: "MIMICA", sub: "Camina sense relliscar", icon: "🧊" },
-    4:  { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌" },
+    4:  { title: "Aurora Boreal", cat: "AURORA", sub: "Pregunta d'aurora", icon: "🌌" },
     5:  { title: "Sol de mitjanit", cat: "AULA", sub: "Quan dura la nit polar?", icon: "🌅" },
-    6:  { title: "Creuer pel fiord", cat: "FIORD", sub: "Si tomes, salta al fiord", icon: "⛵" },
+    6:  { title: "Creuer pel fiord", cat: "FIORD", sub: "Pregunta de fiords", icon: "⛵" },
     7:  { title: "Catedral Àrtica", cat: "PICTIONARY", sub: "Fes-ne el perfil", icon: "⛪" },
-    8:  { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌" },
+    8:  { title: "Aurora Boreal", cat: "AURORA", sub: "Pregunta d'aurora", icon: "🌌" },
     9:  { title: "Pesca blanca", cat: "MIMICA", sub: "Estira el fil del forat", icon: "🎣" },
     10: { title: "Bacallà (Skrei)", cat: "GASTRO", sub: "Tradició gastronòmica", icon: "🐟" },
-    11: { title: "Sauna i bany", cat: "SAUNA", sub: "Descansa 1 torn o paga", icon: "🧖" },
-    12: { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌" },
+    11: { title: "Sauna i bany", cat: "SAUNA", sub: "Pregunta de bany àrtic", icon: "🧖" },
+    12: { title: "Aurora Boreal", cat: "AURORA", sub: "Pregunta d'aurora", icon: "🌌" },
     13: { title: "Telefèric Fjellheisen", cat: "PICTIONARY", sub: "Dibuixa les cabines", icon: "🚡" },
     14: { title: "Raquetes de neu", cat: "MIMICA", sub: "Avança per la neu fonda", icon: "🥾" },
     15: { title: "Història polar", cat: "HISTÒRIA", sub: "Expedicions del segle XX", icon: "📜" },
-    16: { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌" },
-    17: { title: "Rorbu d'hivern", cat: "CABANA", sub: "Refugi: espera 1 torn", icon: "🏠" },
+    16: { title: "Aurora Boreal", cat: "AURORA", sub: "Pregunta d'aurora", icon: "🌌" },
+    17: { title: "Rorbu d'hivern", cat: "CABANA", sub: "Pregunta de refugi", icon: "🏠" },
     18: { title: "Trineu de gossos", cat: "PICTIONARY", sub: "Dibuixa l'equip", icon: "🛷" },
     19: { title: "Clima del Golf", cat: "AULA", sub: "Per què no es gela el port?", icon: "🌊" },
-    20: { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌" },
+    20: { title: "Aurora Boreal", cat: "AURORA", sub: "Pregunta d'aurora", icon: "🌌" },
     21: { title: "Abric tèrmic", cat: "MIMICA", sub: "Posa't tres capes", icon: "🧥" },
     22: { title: "Kvaløya", cat: "FIORD", sub: "Ruta costanera", icon: "🏔️" },
     23: { title: "Cultura sami", cat: "AULA", sub: "Pregunta de tradició", icon: "🪶" },
-    24: { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌" },
+    24: { title: "Aurora Boreal", cat: "AURORA", sub: "Pregunta d'aurora", icon: "🌌" },
     25: { title: "Balena geperuda", cat: "PICTIONARY", sub: "Dibuixa la cua", icon: "🐋" },
     26: { title: "Foto nocturna", cat: "MIMICA", sub: "Ajusta el trípode", icon: "📷" },
     27: { title: "Transport àrtic", cat: "TRANSP", sub: "Ferri i túnel submarí", icon: "🚐" },
-    28: { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌" },
-    29: { title: "Bany gelat", cat: "SAUNA", sub: "Valent: 1 torn sense jugar", icon: "❄️" },
+    28: { title: "Aurora Boreal", cat: "AURORA", sub: "Pregunta d'aurora", icon: "🌌" },
+    29: { title: "Bany gelat", cat: "SAUNA", sub: "Pregunta de bany àrtic", icon: "❄️" },
     30: { title: "Cristalls de gel", cat: "PICTIONARY", sub: "Simetria hexagonal", icon: "🔷" },
     31: { title: "Brúixola magnètica", cat: "MIMICA", sub: "Busca el nord", icon: "🧲" },
-    32: { title: "Aurora Boreal", cat: "AURORA", sub: "Avança a la següent Aurora", icon: "🌌" },
+    32: { title: "Aurora Boreal", cat: "AURORA", sub: "Pregunta d'aurora", icon: "🌌" },
     33: { title: "Astronomia", cat: "AULA", sub: "Vent solar i magnetosfera", icon: "🔭" },
-    34: { title: "Últim refugi", cat: "CABANA", sub: "A un pas de l'arribada", icon: "🏡" },
+    34: { title: "Últim refugi", cat: "CABANA", sub: "Pregunta de refugi", icon: "🏡" },
     35: { title: "Nit polar plena", cat: "AULA", sub: "Repàs final de l'Àrtic", icon: "🌠" },
     36: { title: "Tromsø completat", cat: "ARRIBADA", sub: "Meta del viatge àrtic!", icon: "🏁" }
   };
@@ -574,51 +589,61 @@
 
   const { grid: SPIRAL_GRID, dirGrid: DIR_GRID } = buildSpiralGrid(SIZE);
 
-  const BANK = [
-    [
-      { q: "Prova ràpida: digueu en veu alta el nom de la ciutat del nord on passa la partida.", a: "Tromsø (Noruega)." },
-      { q: "Pregunta: a quina latitud aproximada es troba Tromsø?", a: "Al voltant dels 69° 39′ N, dins del cercle polar àrtic." },
-      { q: "Repte: mimeu una cortina d’aurora boreal durant 10 segons.", a: "Validació del Guàrdia de l’Aurora: moviment fluid i ascendent." },
-      { q: "Curiositat: per què l’aurora sol veure’s verda?", a: "Per la col·lisió de partícules solars amb àtoms d’oxigen a gran altitud." },
-      { q: "Comodí: trieu qui llegeix la propera targeta.", a: "Lliure elecció del grup." }
-    ],
-    [
-      { q: "Pregunta: quin fenomen solar origina les aurores?", a: "El vent solar i les tempestes geomagnètiques." },
-      { q: "Prova: nomeneu dos països escandinaus.", a: "Noruega, Suècia o Dinamarca (qualsevol parell vàlid)." },
-      { q: "Repte: feu una foto mental del grup en posició de fred polar.", a: "Validació del Guàrdia de l’Aurora." },
-      { q: "Pregunta: què significa «nit polar»?", a: "Quan el sol no arriba a sortir per sobre de l’horitzó durant més de 24 hores." },
-      { q: "Repte: digueu 3 paraules d’hivern en anglès.", a: "Per exemple: snow, ice, frost, aurora, cold." }
-    ],
-    [
-      { q: "Pregunta: quin mar banya la costa de Tromsø?", a: "El mar de Noruega (a l’Atlàntic nord)." },
-      { q: "Repte: imiteu el so del vent gelat.", a: "Validació del Guàrdia de l’Aurora." },
-      { q: "Pregunta: quin color de llum és més freqüent a l’altura de l’aurora?", a: "El verd." },
-      { q: "Prova: endevineu un mes sense sol a dalt del cercle polar.", a: "Desembre (o gener, segons la latitud)." },
-      { q: "Pregunta: quin transport s’usa molt en rutes àrtiques?", a: "Ferri, vaixell o vehicles preparats per a neu/gel." }
-    ],
-    [
-      { q: "Repte: 15 segons per dir 3 elements de roba tèrmica.", a: "Samarreta tèrmica, forro polar, paravent/plomissol, guants o mitjons de llana." },
-      { q: "Pregunta: què és un fiord?", a: "Un braç de mar estret i profund excavat per una glacera." },
-      { q: "Prova: expliqueu en una frase què és una capa base de llana.", a: "La peça en contacte amb la pell que manté la calor i evacua la humitat." },
-      { q: "Pregunta: quin animal associaries a la tundra?", a: "Ren, guineu àrtica o bover." },
-      { q: "Repte: feu un brindis imaginari amb xocolata calenta.", a: "Validació del Guàrdia de l’Aurora." }
-    ],
-    [
-      { q: "Pregunta: per què la neu de vegades es veu blavosa al capvespre?", a: "Per la dispersió de la llum blava i la reflexió del cel." },
-      { q: "Repte: camineu a càmera lenta com si hi hagués gel.", a: "Validació del Guàrdia de l’Aurora." },
-      { q: "Pregunta: quin aparell protegeix la càmera del fred?", a: "Bateries de recanvi resguardades i funda/trípode estable." },
-      { q: "Prova: digueu el nom d’un satèl·lit o observatori espacial.", a: "Per exemple: Tromsø Geophysical Observatory o NOAA." },
-      { q: "Pregunta: què és l’hora blava?", a: "El període del crepuscle en què el cel pren un to blau profund." }
-    ]
+  const MCQ_BANK = [
+    {
+      q: "A quina latitud aproximada es troba Tromsø?",
+      options: ["69° 39′ N (cercle polar àrtic)", "55° 40′ N (Copenhaguen)", "60° 10′ N (Hèlsinki)", "78° 13′ N (Svalbard)"],
+      correct: 0
+    },
+    {
+      q: "Quin fenomen solar origina principalment les aurores boreals?",
+      options: ["Els eclipsis lunars", "El vent solar i les tempestes geomagnètiques", "Les marees equinoccials", "La refracció del corrent del Golf"],
+      correct: 1
+    },
+    {
+      q: "Què significa exactament la «nit polar» a Tromsø?",
+      options: ["Que plou nit i dia", "Que el sol no supera l'horitzó durant més de 24 hores", "Que no hi ha cap estrella visible", "Que dura exactament 6 mesos"],
+      correct: 1
+    },
+    {
+      q: "Per què l'aurora boreal es veu sovint de color verd?",
+      options: ["Per la reflexió dels boscos", "Per la sal del mar", "Per partícules solars xocant amb oxigen a gran altitud", "Per la contaminació lumínica"],
+      correct: 2
+    },
+    {
+      q: "Quin mar banya la costa de Tromsø?",
+      options: ["El mar Bàltic", "El mar Blanc", "El mar de Noruega", "El mar de Barents interior"],
+      correct: 2
+    },
+    {
+      q: "Què és un fiord?",
+      options: ["Un llac volcànic d'alta muntanya", "Un braç de mar estret i profund excavat per una glacera", "Una duna de gel flotant", "Un riu subterrani"],
+      correct: 1
+    },
+    {
+      q: "Quin és el peix hivernal emblemàtic de les illes Lofoten i Tromsø?",
+      options: ["La tonyina roja", "L'orada", "El bacallà nòrdic (skrei)", "El rap de fons"],
+      correct: 2
+    },
+    {
+      q: "Quin poble indígena habita tradicionalment Sápmi (nord de Noruega)?",
+      options: ["Els inuit", "Els maoris", "Els sami", "Els ainu"],
+      correct: 2
+    }
   ];
 
   const PIP_MAP = { 1:[4], 2:[0,8], 3:[0,4,8], 4:[0,2,6,8], 5:[0,2,4,6,8], 6:[0,2,3,5,6,8] };
+  const OPT_LETTERS = ["A", "B", "C", "D"];
 
   const cardCursor = {};
   for (let n = 0; n <= TOTAL; n++) cardCursor[n] = 0;
 
-  let storyOpen = false, boardOpen = false, active = 0, selectedTile = 0, pendingRoll = null, isRolling = false;
-  let timerInterval = null, remainingSeconds = 20, answerUnlocked = false;
+  let storyOpen = false, boardOpen = false, active = 0, selectedTile = 0, isRolling = false;
+  let currentRoll = null;
+  let picks = [null, null, null, null]; // índex d'opció (0..3) per equip
+  let revealed = false;
+
+  let timerInterval = null, remainingSeconds = 30;
 
   const storyStage = document.getElementById("storyStage");
   const boardStage = document.getElementById("boardStage");
@@ -635,17 +660,14 @@
   const cardTitle = document.getElementById("cardTitle");
   const cardCounter = document.getElementById("cardCounter");
   const cardPrompt = document.getElementById("cardPrompt");
+  const optionsGrid = document.getElementById("optionsGrid");
+  const pickerRows = document.getElementById("pickerRows");
+  const clearPicksBtn = document.getElementById("clearPicksBtn");
+  const revealBtn = document.getElementById("revealBtn");
+  const resultBox = document.getElementById("resultBox");
   const timerBadge = document.getElementById("timerBadge");
   const secondsInput = document.getElementById("secondsInput");
   const startTimerBtn = document.getElementById("startTimerBtn");
-  const unlockAnswerBtn = document.getElementById("unlockAnswerBtn");
-  const answerBox = document.getElementById("answerBox");
-  const answerSummary = document.getElementById("answerSummary");
-  const answerBody = document.getElementById("answerBody");
-  const turnResolver = document.getElementById("turnResolver");
-  const turnStatus = document.getElementById("turnStatus");
-  const stealTeamSelect = document.getElementById("stealTeamSelect");
-  const stealBtn = document.getElementById("stealBtn");
 
   function posLabel(pos) {
     return pos === 0 ? "Embarcament" : `#${pos}`;
@@ -656,98 +678,161 @@
     pips.forEach((pip, idx) => pip.classList.toggle("on", activePips.includes(idx)));
   }
 
-  function getConfiguredSeconds() {
-    const v = Number(secondsInput.value);
-    return Number.isFinite(v) && v >= 5 ? Math.min(180, Math.round(v)) : 20;
-  }
-
   function stopTimer() {
     if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
   }
 
-  function syncAnswerLock() {
-    answerBox.classList.toggle("locked", !answerUnlocked);
-    if (answerUnlocked) {
-      answerSummary.textContent = "Resposta (toca per desplegar / amagar)";
-      timerBadge.classList.add("done");
-      timerBadge.textContent = "Resposta disponible";
-    } else {
-      answerBox.open = false;
-      answerSummary.textContent = `Resposta bloquejada (${remainingSeconds} s restants)`;
-      timerBadge.classList.remove("done");
-      timerBadge.textContent = `Temps: ${remainingSeconds} s`;
-    }
+  function syncTimerBadge() {
+    timerBadge.textContent = `Temps: ${remainingSeconds} s`;
+    timerBadge.classList.toggle("warn", remainingSeconds > 0 && remainingSeconds <= 10);
+    timerBadge.classList.toggle("done", remainingSeconds === 0);
   }
 
-  function startCountdown(autoStart = false) {
+  function startCountdown30() {
     stopTimer();
-    remainingSeconds = getConfiguredSeconds();
-    answerUnlocked = false;
-    answerBox.open = false;
-    syncAnswerLock();
-    if (!autoStart) return;
-    startTimerBtn.textContent = "Reinicia compte enrere";
+    const v = Number(secondsInput.value);
+    remainingSeconds = Number.isFinite(v) && v >= 10 ? Math.min(180, Math.round(v)) : 30;
+    syncTimerBadge();
     timerInterval = setInterval(() => {
       remainingSeconds -= 1;
       if (remainingSeconds <= 0) {
-        remainingSeconds = 0; answerUnlocked = true; stopTimer();
-        startTimerBtn.textContent = "Inicia compte enrere";
-        syncAnswerLock(); answerBox.open = true;
-      } else syncAnswerLock();
+        remainingSeconds = 0;
+        stopTimer();
+        syncTimerBadge();
+        if (!revealed && picks.every(p => p !== null)) revealAndScore();
+      } else {
+        syncTimerBadge();
+      }
     }, 1000);
   }
 
-  answerBox.addEventListener("toggle", () => { if (!answerUnlocked && answerBox.open) answerBox.open = false; });
-  startTimerBtn.onclick = () => startCountdown(true);
-  unlockAnswerBtn.onclick = () => {
-    stopTimer(); remainingSeconds = 0; answerUnlocked = true;
-    startTimerBtn.textContent = "Inicia compte enrere";
-    syncAnswerLock(); answerBox.open = true;
-  };
+  startTimerBtn.onclick = () => startCountdown30();
 
-  function getCardsForTile(n) {
-    if (n === 0) {
-      return [
-        { q: "Embarcament: llenceu el dau per entrar a la casella #1 del recorregut.", a: "Casella sense número; la numeració comença a #1 i acaba a #36." },
-        ...BANK[0].slice(1)
-      ];
-    }
-    const base = BANK[(n - 1) % BANK.length];
-    const info = TILES[n];
-    return [{ q: `#${n} ${info.title} (${info.sub}): ${base[0].q}`, a: base[0].a }, ...base.slice(1)];
+  function getQuestionForTile(n) {
+    const idx = (n + cardCursor[n]) % MCQ_BANK.length;
+    return { item: MCQ_BANK[idx], cardIdx: (cardCursor[n] % 5) + 1 };
   }
 
-  function renderCard(tileNum, prefix = "", autoTimer = false) {
-    const cards = getCardsForTile(tileNum);
-    const idx = cardCursor[tileNum] % cards.length;
-    const item = cards[idx];
-    const info = tileNum === 0 ? { title: "Embarcament" } : TILES[tileNum];
-    cardTitle.textContent = `${prefix ? prefix + " · " : ""}${tileNum === 0 ? "Embarcament" : `#${tileNum} · ${info.title}`}`;
-    cardCounter.textContent = `Targeta ${idx + 1} / ${cards.length}`;
+  function resetRoundSelections(autoTimer = false) {
+    picks = [null, null, null, null];
+    revealed = false;
+    resultBox.hidden = true;
+    resultBox.innerHTML = "";
+    if (autoTimer) startCountdown30();
+    renderQuestionPanel();
+  }
+
+  function getTurnOrder() {
+    // Primer l'equip del torn; després els altres en ordre
+    return [active, ...[0, 1, 2, 3].filter(i => i !== active)];
+  }
+
+  function renderQuestionPanel() {
+    const { item, cardIdx } = getQuestionForTile(selectedTile);
+    const info = selectedTile === 0 ? { title: "Embarcament" } : TILES[selectedTile];
+    cardTitle.textContent = `${selectedTile === 0 ? "Embarcament" : `#${selectedTile} · ${info.title}`}` +
+      (currentRoll !== null ? ` · Torn: ${TEAMS[active].name} (dau ${currentRoll})` : "");
+    cardCounter.textContent = `Targeta ${cardIdx} / 5`;
     cardPrompt.textContent = item.q;
-    answerBody.textContent = item.a;
-    startCountdown(autoTimer);
-  }
 
-  function syncResolver() {
-    if (!pendingRoll) { turnResolver.hidden = true; return; }
-    const team = TEAMS[pendingRoll.teamIndex];
-    const stealNote = pendingRoll.stolenBy !== null ? ` · Robatori a ${TEAMS[pendingRoll.stolenBy].name} (+${pendingRoll.roll})` : "";
-    turnResolver.hidden = false;
-    turnStatus.textContent =
-      `${team.name} (${posLabel(pendingRoll.startPos)}) ha tret +${pendingRoll.roll}: ` +
-      `si encerta → #${pendingRoll.targetPos}; si falla → +${pendingRoll.missDelta} (${posLabel(pendingRoll.missPos)})${stealNote}.`;
-
-    stealTeamSelect.innerHTML = "";
-    TEAMS.forEach((t, i) => {
-      if (i === pendingRoll.teamIndex) return;
-      const opt = document.createElement("option");
-      opt.value = String(i);
-      opt.textContent = `${t.name} (${posLabel(t.pos)} → #${Math.min(TOTAL, t.pos + pendingRoll.roll)})`;
-      stealTeamSelect.appendChild(opt);
+    // 4 opcions
+    optionsGrid.innerHTML = "";
+    item.options.forEach((optText, optIdx) => {
+      const card = document.createElement("div");
+      card.className = "option-card" + (revealed && optIdx === item.correct ? " correct" : "");
+      const pickedTeams = TEAMS.filter((_, ti) => picks[ti] === optIdx);
+      card.innerHTML = `
+        <div class="option-label">${OPT_LETTERS[optIdx]}) ${optText}${revealed && optIdx === item.correct ? " ✓" : ""}</div>
+        <div class="option-picks">
+          ${pickedTeams.map(t => `<span class="token" style="background:${t.color}">${t.id}${t.id === TEAMS[active].id ? " (torn)" : ""}</span>`).join("")}
+        </div>
+      `;
+      optionsGrid.appendChild(card);
     });
-    stealBtn.disabled = pendingRoll.stolenBy !== null;
+
+    // Filera de selecció per equip (sense repetir entre equips)
+    const order = getTurnOrder();
+    pickerRows.innerHTML = "";
+    order.forEach((teamIdx, rank) => {
+      const team = TEAMS[teamIdx];
+      const row = document.createElement("div");
+      row.className = "picker-row";
+      const roleTxt = rank === 0 ? "Torn actual" : "Rival";
+      const label = document.createElement("span");
+      label.className = "picker-team";
+      label.textContent = `${team.name} (${roleTxt}): ${picks[teamIdx] !== null ? OPT_LETTERS[picks[teamIdx]] : "—"}`;
+
+      const btns = document.createElement("div");
+      btns.className = "choice-btns";
+
+      OPT_LETTERS.forEach((letter, optIdx) => {
+        const usedByOther = picks.some((p, otherIdx) => otherIdx !== teamIdx && p === optIdx);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn" + (picks[teamIdx] === optIdx ? " picked" : "");
+        btn.textContent = letter;
+        btn.disabled = revealed || usedByOther;
+        btn.onclick = () => {
+          picks[teamIdx] = optIdx;
+          renderQuestionPanel();
+        };
+        btns.appendChild(btn);
+      });
+
+      row.appendChild(label);
+      row.appendChild(btns);
+      pickerRows.appendChild(row);
+    });
+
+    const allPicked = picks.every(p => p !== null);
+    revealBtn.disabled = revealed || !allPicked;
+    revealBtn.textContent = revealed ? "Resultat desvetllat" : (allPicked ? "Desvetlla i puntua" : "Falten equips per triar");
   }
+
+  function revealAndScore() {
+    if (revealed || !picks.every(p => p !== null)) return;
+    stopTimer();
+    revealed = true;
+
+    const { item } = getQuestionForTile(selectedTile);
+    const roll = currentRoll ?? 1;
+    const activeTeam = TEAMS[active];
+    const activeCorrect = picks[active] === item.correct;
+    const lines = [];
+
+    if (activeCorrect) {
+      activeTeam.pos = Math.min(TOTAL, activeTeam.pos + roll);
+      lines.push(`<strong>${activeTeam.name}</strong> ha encertat (${OPT_LETTERS[item.correct]}) i avança <strong>+${roll}</strong> → ${posLabel(activeTeam.pos)}. Els altres equips queden igual.`);
+    } else {
+      const penaltyMove = Math.max(0, roll - 1);
+      activeTeam.pos = Math.max(0, activeTeam.pos - 1);
+      lines.push(`<strong>${activeTeam.name}</strong> ha fallat (ha triat ${OPT_LETTERS[picks[active]]}, correcta ${OPT_LETTERS[item.correct]}): retrocedeix <strong>1</strong> posició respecte la tirada (teòricament ${penaltyMove} en lloc de ${roll}) → ${posLabel(activeTeam.pos)}.`);
+
+      const rivalWinners = TEAMS.filter((_, i) => i !== active && picks[i] === item.correct);
+      if (rivalWinners.length) {
+        rivalWinners.forEach(w => {
+          w.pos = Math.min(TOTAL, w.pos + roll);
+        });
+        lines.push(`Encert rival: <strong>${rivalWinners.map(w => w.name).join(", ")}</strong> avança la puntuació sencera (<strong>+${roll}</strong>). Els altres dos equips queden igual.`);
+      } else {
+        lines.push("Cap rival ha encertat la resposta correcta.");
+      }
+    }
+
+    resultBox.hidden = false;
+    resultBox.innerHTML = lines.map(l => `<div>• ${l}</div>`).join("");
+    renderTeams();
+    renderBoard();
+    renderQuestionPanel();
+  }
+
+  revealBtn.onclick = () => revealAndScore();
+
+  clearPicksBtn.onclick = () => {
+    if (revealed) return;
+    picks = [null, null, null, null];
+    renderQuestionPanel();
+  };
 
   function syncStages() {
     storyStage.classList.toggle("open", storyOpen);
@@ -774,8 +859,10 @@
       btn.innerHTML = `<span class="dot" style="background:${t.color}"></span>${t.name} (${posLabel(t.pos)})`;
       btn.onclick = () => {
         if (isRolling) return;
-        active = i; selectedTile = t.pos;
-        renderTeams(); renderBoard(); renderCard(selectedTile);
+        active = i;
+        selectedTile = t.pos;
+        currentRoll = null;
+        renderTeams(); renderBoard(); resetRoundSelections(false);
       };
       teamsBar.appendChild(btn);
     });
@@ -789,8 +876,8 @@
 
   embarkBtn.onclick = () => {
     if (isRolling) return;
-    selectedTile = 0;
-    renderEmbark(); renderBoard(); renderCard(0);
+    selectedTile = 0; currentRoll = null;
+    renderEmbark(); renderBoard(); resetRoundSelections(false);
   };
 
   function chevronMarkup(dir) {
@@ -832,8 +919,8 @@
         `;
         tile.onclick = () => {
           if (isRolling) return;
-          selectedTile = n;
-          renderBoard(); renderCard(n);
+          selectedTile = n; currentRoll = null;
+          renderBoard(); resetRoundSelections(false);
         };
         boardEl.appendChild(tile);
       }
@@ -842,8 +929,9 @@
 
   rollBtn.onclick = () => {
     if (isRolling) return;
-    isRolling = true; rollBtn.disabled = true; pendingRoll = null; syncResolver();
-    const team = TEAMS[active], startPos = team.pos, finalRoll = Math.floor(Math.random() * 6) + 1;
+    isRolling = true; rollBtn.disabled = true;
+    const team = TEAMS[active];
+    const finalRoll = Math.floor(Math.random() * 6) + 1;
     let ticks = 0;
     dieFace.classList.remove("rolling"); void dieFace.offsetWidth; dieFace.classList.add("rolling");
     diceOut.textContent = `${team.name}: rodolant…`;
@@ -854,65 +942,39 @@
       if (ticks >= 8) {
         clearInterval(rollTimer);
         setDieValue(finalRoll); dieFace.classList.remove("rolling");
-        const targetPos = Math.min(TOTAL, startPos + finalRoll);
-        const missDelta = Math.max(0, finalRoll - 1);
-        const missPos = Math.min(TOTAL, startPos + missDelta);
-        pendingRoll = { teamIndex: active, startPos, roll: finalRoll, targetPos, missDelta, missPos, stolenBy: null };
-        selectedTile = targetPos;
-        diceOut.textContent = `${team.name}: dau ${finalRoll} (obj. #${targetPos})`;
+        currentRoll = finalRoll;
+        selectedTile = Math.max(1, Math.min(TOTAL, team.pos === 0 ? 1 : team.pos));
+        diceOut.textContent = `${team.name}: dau ${finalRoll}`;
         isRolling = false; rollBtn.disabled = false;
-        syncResolver(); renderBoard(); renderCard(targetPos, `${team.name} · dau ${finalRoll}`, true);
+        renderBoard();
+        resetRoundSelections(true);
       }
     }, 80);
   };
 
-  stealBtn.onclick = () => {
-    if (!pendingRoll || pendingRoll.stolenBy !== null) return;
-    const thief = TEAMS[Number(stealTeamSelect.value)];
-    thief.pos = Math.min(TOTAL, thief.pos + pendingRoll.roll);
-    pendingRoll.stolenBy = Number(stealTeamSelect.value);
-    selectedTile = thief.pos;
-    diceOut.textContent = `${thief.name} roba +${pendingRoll.roll} → #${thief.pos}`;
-    syncResolver(); renderTeams(); renderBoard(); renderCard(thief.pos, `${thief.name} · robatori`);
-  };
-
-  document.getElementById("hitBtn").onclick = () => {
-    if (!pendingRoll) return;
-    const team = TEAMS[pendingRoll.teamIndex];
-    team.pos = pendingRoll.targetPos; selectedTile = team.pos;
-    diceOut.textContent = `${team.name}: encert → #${team.pos}`;
-    pendingRoll = null; syncResolver(); renderTeams(); renderBoard(); renderCard(team.pos, `${team.name} · encert`);
-  };
-
-  document.getElementById("missBtn").onclick = () => {
-    if (!pendingRoll) return;
-    const team = TEAMS[pendingRoll.teamIndex];
-    team.pos = pendingRoll.missPos; selectedTile = team.pos;
-    diceOut.textContent = `${team.name}: falla (+${pendingRoll.missDelta}) → ${posLabel(team.pos)}`;
-    pendingRoll = null; syncResolver(); renderTeams(); renderBoard(); renderCard(team.pos, `${team.name} · falla`);
-  };
-
   document.getElementById("nextCardBtn").onclick = () => {
     cardCursor[selectedTile] = (cardCursor[selectedTile] + 1) % 5;
-    renderCard(selectedTile, TEAMS[active].name, true);
+    resetRoundSelections(true);
   };
 
   document.getElementById("moveHereBtn").onclick = () => {
     const team = TEAMS[active];
-    team.pos = selectedTile; pendingRoll = null;
-    syncResolver(); renderTeams(); renderBoard(); renderCard(selectedTile, team.name);
+    team.pos = selectedTile;
+    renderTeams(); renderBoard(); renderQuestionPanel();
   };
 
   document.getElementById("resetBtn").onclick = () => {
     if (isRolling) return;
+    stopTimer();
     TEAMS.forEach(t => { t.pos = 0; });
     for (let n = 0; n <= TOTAL; n++) cardCursor[n] = 0;
-    active = 0; selectedTile = 0; pendingRoll = null;
+    active = 0; selectedTile = 0; currentRoll = null;
+    remainingSeconds = 30; syncTimerBadge();
     setDieValue(1); diceOut.textContent = "Dau: —";
-    syncResolver(); renderTeams(); renderBoard(); renderCard(0, "", false);
+    renderTeams(); renderBoard(); resetRoundSelections(false);
   };
 
-  setDieValue(1); syncStages(); syncResolver(); renderTeams(); renderBoard(); renderCard(0, "", false);
+  setDieValue(1); syncTimerBadge(); syncStages(); renderTeams(); renderBoard(); resetRoundSelections(false);
 })();
 </script>
 </body>
