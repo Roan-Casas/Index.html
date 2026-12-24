@@ -198,33 +198,49 @@
     background:#0284c7;color:#ffffff;font-weight:900;font-size:13px;
   }
 
-  /* Fons només del tauler en turquesa claret + espiral 6x6 */
-  .board{
-    display:grid;
-    grid-template-columns:repeat(6,minmax(0,1fr));
-    gap:8px;
-    padding:12px;
+  /* Contenidor del tauler en espiral (fons turquesa claret) */
+  .board-scroll{
+    overflow-x:auto;
     border-radius:18px;
     background:linear-gradient(180deg,#cffafe,#a5f3fc);
     border:1.5px solid #67e8f9;
+    padding:12px;
   }
-  @media(max-width:560px){.board{gap:5px;padding:8px}}
+  .board-wrap{
+    position:relative;
+    min-width:640px;
+  }
+  .spiral-svg{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    z-index:0;
+  }
+  .board{
+    position:relative;
+    z-index:1;
+    display:grid;
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:10px;
+  }
   .tile{
-    position:relative;min-height:82px;border-radius:14px;padding:7px;
-    background:#ffffff;border:1.5px solid #bae6fd;
+    position:relative;min-height:86px;border-radius:14px;padding:7px;
+    background:rgba(255,255,255,.94);border:1.5px solid #bae6fd;
     display:flex;flex-direction:column;justify-content:space-between;
     cursor:pointer;text-align:left;color:#0f172a;
-    box-shadow:0 2px 6px rgba(15,23,42,.05);
+    box-shadow:0 2px 6px rgba(15,23,42,.08);
   }
-  @media(max-width:560px){.tile{min-height:68px;padding:5px;border-radius:11px}}
   .tile:hover{background:#f0f9ff;border-color:#38bdf8}
-  .tile.selected{outline:3px solid #0284c7;background:#e0f2fe;border-color:#0284c7;z-index:1}
-  .tile.special-aurora{background:#ecfeff;border-color:#06b6d4;box-shadow:inset 0 0 0 1px rgba(6,182,212,.25)}
+  .tile.selected{outline:3px solid #0284c7;background:#e0f2fe;border-color:#0284c7;z-index:2}
+  .tile.special-aurora{background:#ecfeff;border-color:#06b6d4}
   .tile.special-wind{background:#f5f3ff;border-color:#8b5cf6}
   .tile.goal{background:linear-gradient(135deg,#bbf7d0,#a5f3fc);border-color:#059669}
+  .tile-top{display:flex;align-items:center;justify-content:space-between;gap:4px}
   .num{font-size:13px;font-weight:900;color:#0369a1}
-  .label{font-size:9.5px;line-height:1.15;color:#334155;font-weight:600}
-  @media(max-width:560px){.label{font-size:8px}}
+  .dir{font-size:11px;font-weight:800;color:#0284c7;opacity:.8}
+  .label{font-size:10px;line-height:1.15;color:#334155;font-weight:600}
   .tokens{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px}
   .token{font-size:10px;font-weight:900;padding:1.5px 6px;border-radius:999px;color:#051020;border:1px solid rgba(15,23,42,.15)}
 
@@ -365,7 +381,12 @@
             <div class="tokens" id="parkingTokens"></div>
           </div>
 
-          <div class="board" id="board" aria-label="Tauler en espiral de 36 caselles"></div>
+          <div class="board-scroll">
+            <div class="board-wrap" id="boardWrap">
+              <svg class="spiral-svg" id="spiralSvg" aria-hidden="true"></svg>
+              <div class="board" id="board" aria-label="Tauler en espiral de 36 caselles"></div>
+            </div>
+          </div>
 
           <div class="card-modal" id="cardInfo">
             <div class="card-head">
@@ -432,28 +453,29 @@
     36: { label: "Meta", delta: 0 }
   };
 
-  function buildSpiralOrder(size) {
-    const grid = Array.from({ length: size }, () => Array(size).fill(0));
+  function buildSpiralCoords(size) {
+    const coords = Array(size * size + 1);
     let top = 0, bottom = size - 1, left = 0, right = size - 1;
     let num = 1;
     while (top <= bottom && left <= right) {
-      for (let c = left; c <= right; c++) grid[top][c] = num++;
+      for (let c = left; c <= right; c++) coords[num++] = { r: top, c, dir: "→" };
       top++;
-      for (let r = top; r <= bottom; r++) grid[r][right] = num++;
+      for (let r = top; r <= bottom; r++) coords[num++] = { r, c: right, dir: "↓" };
       right--;
       if (top <= bottom) {
-        for (let c = right; c >= left; c--) grid[bottom][c] = num++;
+        for (let c = right; c >= left; c--) coords[num++] = { r: bottom, c, dir: "←" };
         bottom--;
       }
       if (left <= right) {
-        for (let r = bottom; r >= top; r--) grid[r][left] = num++;
+        for (let r = bottom; r >= top; r--) coords[num++] = { r, c: left, dir: "↑" };
         left++;
       }
     }
-    return grid.flat();
+    coords[size * size].dir = "★";
+    return coords;
   }
 
-  const SPIRAL_CELLS = buildSpiralOrder(SIZE);
+  const SPIRAL_COORDS = buildSpiralCoords(SIZE);
 
   const BANK = [
     [
@@ -520,6 +542,8 @@
   const boardStage = document.getElementById("boardStage");
   const toggleStoryBtn = document.getElementById("toggleStoryBtn");
   const toggleBoardBtn = document.getElementById("toggleBoardBtn");
+  const boardWrap = document.getElementById("boardWrap");
+  const spiralSvg = document.getElementById("spiralSvg");
   const boardEl = document.getElementById("board");
   const parkingBtn = document.getElementById("parkingBtn");
   const parkingTokens = document.getElementById("parkingTokens");
@@ -684,12 +708,39 @@
     stealBtn.disabled = pendingRoll.stolenBy !== null;
   }
 
+  function drawSpiralLine() {
+    const w = boardWrap.clientWidth;
+    const h = boardWrap.clientHeight;
+    if (!w || !h) return;
+    spiralSvg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+
+    const gap = 10;
+    const cellW = (w - gap * (SIZE - 1)) / SIZE;
+    const cellH = (h - gap * (SIZE - 1)) / SIZE;
+
+    const pts = [];
+    for (let n = 1; n <= TOTAL; n++) {
+      const { r, c } = SPIRAL_COORDS[n];
+      const x = c * (cellW + gap) + cellW / 2;
+      const y = r * (cellH + gap) + cellH / 2;
+      pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+    }
+    spiralSvg.innerHTML = `
+      <polyline points="${pts.join(" ")}" fill="none" stroke="#0284c7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".45" />
+    `;
+  }
+
   function syncStages() {
     storyStage.classList.toggle("open", storyOpen);
     boardStage.classList.toggle("open", boardOpen);
     toggleStoryBtn.textContent = storyOpen ? "Amaga la rondalla" : "1. Desplega la rondalla";
     toggleBoardBtn.textContent = boardOpen ? "Amaga el tauler" : "2. Desplega el tauler";
+    if (boardOpen) requestAnimationFrame(drawSpiralLine);
   }
+
+  window.addEventListener("resize", () => {
+    if (boardOpen) drawSpiralLine();
+  });
 
   toggleStoryBtn.onclick = () => {
     storyOpen = !storyOpen;
@@ -752,7 +803,13 @@
   function renderBoard() {
     renderParking();
     boardEl.innerHTML = "";
-    for (const n of SPIRAL_CELLS) {
+    const grid = Array(SIZE * SIZE).fill(null);
+    for (let n = 1; n <= TOTAL; n++) {
+      const { r, c, dir } = SPIRAL_COORDS[n];
+      grid[r * SIZE + c] = { n, dir };
+    }
+
+    grid.forEach(({ n, dir }) => {
       const tile = document.createElement("button");
       tile.type = "button";
       tile.className = "tile";
@@ -764,7 +821,7 @@
 
       const here = TEAMS.filter(t => t.pos === n);
       tile.innerHTML = `
-        <span class="num">${n}</span>
+        <div class="tile-top"><span class="num">${n}</span><span class="dir">${dir}</span></div>
         <span class="label">${sp ? sp.label : "5 targetes"}</span>
         <div class="tokens">${here.map(t => `<span class="token" style="background:${t.color}">${t.id}</span>`).join("")}</div>
       `;
@@ -775,7 +832,9 @@
         renderCard(n);
       };
       boardEl.appendChild(tile);
-    }
+    });
+
+    if (boardOpen) requestAnimationFrame(drawSpiralLine);
   }
 
   rollBtn.onclick = () => {
